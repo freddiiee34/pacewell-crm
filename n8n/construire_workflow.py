@@ -5,7 +5,8 @@ les injecte dans des JSON importables dans n8n. Lancer :
     python3 n8n/construire_workflow.py
 
 Workflows produits :
-- pacewell-qualification.json   : inscription, qualification IA, bienvenue, alerte (étapes 1 et 2)
+- pacewell-qualification.json   : inscription, qualification IA, bienvenue, alerte (étapes 1 et 2),
+                                  copie dans Klaviyo et bienvenue par flow Klaviyo (option)
 - pacewell-reactivation.json    : chaque lundi, propose des relances à valider (étape 3)
 - pacewell-validation.json      : pages « Envoyer / Ignorer » des relances (étape 3)
 - pacewell-statistiques.json    : chiffres du tableau de bord (étape 4)
@@ -22,6 +23,8 @@ COMMUN = (CODE / "_commun.js").read_text(encoding="utf-8")
 
 CRED_BREVO = {"httpHeaderAuth": {"id": "", "name": "Brevo API"}}
 CRED_CLAUDE = {"httpHeaderAuth": {"id": "", "name": "Claude API"}}
+# En-tête Authorization = « Klaviyo-API-Key pk_... » (clé privée Klaviyo).
+CRED_KLAVIYO = {"httpHeaderAuth": {"id": "", "name": "Klaviyo API"}}
 CONF = "$('Configuration').item.json.config"
 CONF1 = "$('Configuration').first().json.config"
 REPONSE_COMPLETE = {"response": {"response": {"fullResponse": True, "neverError": True}}}
@@ -92,6 +95,15 @@ class Workflow:
             self.noeuds[-1]["parameters"]["options"]["batching"] = {"batch": {"batchSize": 1, "batchInterval": espacer_ms}}
         return nom
 
+    def klaviyo(self, nom, chemin, corps, x, y):
+        """Appel à l'API Klaviyo : en-tête revision obligatoire, format JSON:API.
+        En cas d'erreur Klaviyo, le workflow continue : Brevo reste la référence."""
+        return self.http(nom, "POST", "={{ " + CONF + ".klaviyo.url }}" + chemin, x, y, CRED_KLAVIYO, corps=corps,
+                         entetes={"revision": "={{ " + CONF + ".klaviyo.revision }}",
+                                  "accept": "application/vnd.api+json",
+                                  "content-type": "application/vnd.api+json"},
+                         continuer=True)
+
     def webhook(self, nom, methode, chemin, x, y, origine=None):
         options = {"allowedOrigins": origine} if origine else {}
         return self.noeud(nom, "n8n-nodes-base.webhook", 2.1, x, y, {
@@ -149,15 +161,30 @@ w.code("Valider la réponse IA", "05_valider_ia.js", 2200, 400)
 w.code("Préparer Brevo", "06_preparer_brevo.js", 2420, 400)
 w.http("Brevo : créer ou mettre à jour", "POST", "={{ " + CONF + ".urlBrevo }}/contacts", 2640, 400, CRED_BREVO,
        corps="={{ JSON.stringify($json.contact) }}")
-w.si("Nouvel inscrit ?", "$('Dédoublonner').item.json.existant === false", 2860, 400)
-w.code("Préparer la bienvenue", "08_bienvenue_prompt.js", 3080, 560, commun=True)
-w.claude("Claude : rédiger la bienvenue", 3300, 560)
-w.code("Composer la bienvenue", "09_bienvenue_email.js", 3520, 560, commun=True)
-w.http("Brevo : envoyer la bienvenue", "POST", "={{ " + CONF + ".urlBrevo }}/smtp/email", 3740, 560, CRED_BREVO,
+# Klaviyo en parallèle (désactivé par défaut dans Configuration).
+w.si("Klaviyo actif ?", CONF + ".klaviyo.actif === true", 2860, 400)
+w.code("Préparer Klaviyo", "17_preparer_klaviyo.js", 3080, 240)
+w.klaviyo("Klaviyo : créer ou mettre à jour le profil", "/profile-import",
+          "={{ JSON.stringify($json.profil) }}", 3300, 240)
+w.klaviyo("Klaviyo : ajouter à la liste du segment",
+          "/lists/{{ $('Préparer Klaviyo').item.json.listeId }}/relationships/profiles",
+          "={{ JSON.stringify({ data: [{ type: 'profile', id: $json.data.id }] }) }}", 3520, 240)
+w.klaviyo("Klaviyo : consentement email", "/profile-subscription-bulk-create-jobs",
+          "={{ JSON.stringify($('Préparer Klaviyo').item.json.consentement) }}", 3740, 240)
+w.si("Nouvel inscrit ?", "$('Dédoublonner').item.json.existant === false", 3960, 400)
+w.code("Préparer la bienvenue", "08_bienvenue_prompt.js", 4180, 560, commun=True)
+w.claude("Claude : rédiger la bienvenue", 4400, 560)
+w.code("Composer la bienvenue", "09_bienvenue_email.js", 4620, 560, commun=True)
+w.si("Bienvenue par Klaviyo ?",
+     CONF + ".klaviyo.actif === true && " + CONF + ".klaviyo.bienvenueVia === 'klaviyo'", 4840, 560)
+w.code("Préparer l'événement Klaviyo", "18_klaviyo_evenement.js", 5060, 480, commun=True)
+w.klaviyo("Klaviyo : événement Pacewell Signup", "/events",
+          "={{ JSON.stringify($json.evenement) }}", 5280, 480)
+w.http("Brevo : envoyer la bienvenue", "POST", "={{ " + CONF + ".urlBrevo }}/smtp/email", 5060, 660, CRED_BREVO,
        corps="={{ JSON.stringify($json.email) }}", continuer=True)
-w.si("Lead chaud ?", "$('Préparer Brevo').item.json.leadChaud", 3960, 400)
-w.code("Préparer l'alerte", "07_alerte.js", 4180, 300)
-w.http("Brevo : envoyer l'alerte", "POST", "={{ " + CONF + ".urlBrevo }}/smtp/email", 4400, 300, CRED_BREVO,
+w.si("Lead chaud ?", "$('Préparer Brevo').item.json.leadChaud", 5500, 400)
+w.code("Préparer l'alerte", "07_alerte.js", 5720, 300)
+w.http("Brevo : envoyer l'alerte", "POST", "={{ " + CONF + ".urlBrevo }}/smtp/email", 5940, 300, CRED_BREVO,
        corps="={{ JSON.stringify($json.email) }}")
 
 w.chaine("Formulaire Pacewell", "Configuration", "Nettoyer et valider", "Entrée valide ?")
@@ -166,11 +193,18 @@ w.lien("Entrée valide ?", "Réponse : refus", 1)
 w.chaine("Réponse : inscrit", "Brevo : contact existant ?", "Dédoublonner", "Déjà qualifié ?")
 w.lien("Déjà qualifié ?", "Préparer le prompt", 1)
 w.chaine("Préparer le prompt", "Claude : qualifier", "Valider la réponse IA", "Préparer Brevo",
-         "Brevo : créer ou mettre à jour", "Nouvel inscrit ?")
+         "Brevo : créer ou mettre à jour", "Klaviyo actif ?")
+w.lien("Klaviyo actif ?", "Préparer Klaviyo", 0)
+w.lien("Klaviyo actif ?", "Nouvel inscrit ?", 1)
+w.chaine("Préparer Klaviyo", "Klaviyo : créer ou mettre à jour le profil", "Klaviyo : ajouter à la liste du segment",
+         "Klaviyo : consentement email", "Nouvel inscrit ?")
 w.lien("Nouvel inscrit ?", "Préparer la bienvenue", 0)
 w.lien("Nouvel inscrit ?", "Lead chaud ?", 1)
-w.chaine("Préparer la bienvenue", "Claude : rédiger la bienvenue", "Composer la bienvenue",
-         "Brevo : envoyer la bienvenue", "Lead chaud ?")
+w.chaine("Préparer la bienvenue", "Claude : rédiger la bienvenue", "Composer la bienvenue", "Bienvenue par Klaviyo ?")
+w.lien("Bienvenue par Klaviyo ?", "Préparer l'événement Klaviyo", 0)
+w.lien("Bienvenue par Klaviyo ?", "Brevo : envoyer la bienvenue", 1)
+w.chaine("Préparer l'événement Klaviyo", "Klaviyo : événement Pacewell Signup", "Lead chaud ?")
+w.lien("Brevo : envoyer la bienvenue", "Lead chaud ?")
 w.lien("Lead chaud ?", "Préparer l'alerte", 0)
 w.lien("Préparer l'alerte", "Brevo : envoyer l'alerte")
 w.ecrire()

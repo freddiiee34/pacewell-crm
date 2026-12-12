@@ -31,7 +31,7 @@
       ],
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "// Configuration du workflow « Qualification ».\n// C'est le seul nœud à modifier après l'import : renseigne les ID des listes\n// Brevo affichés par scripts/setup_brevo.py.\nconst config = {\n  marque: 'Pacewell',\n  modele: 'claude-haiku-5-5',\n  // Tarifs Claude Haiku 5.5 (USD par million de tokens, prompts < 100k tokens).\n  // Source : platform.claude.com/docs/en/about-claude/pricing — à revérifier de temps en temps.\n  prixEntreeParMillion: 0.10,\n  prixSortieParMillion: 0.50,\n  seuilLeadChaud: 70,\n  emailAlerte: 'simon59117@gmail.com',\n  // Alertes et validations (vers toi) / emails aux inscrits (au nom de la marque).\n  expediteur: { email: 'audit@simondelrue.fr', name: 'Pacewell CRM' },\n  expediteurMarque: { email: 'audit@simondelrue.fr', name: 'Pacewell' },\n  urlSite: 'https://pacewell.simondelrue.fr',\n  urlN8n: 'https://n8n.simondelrue.fr',\n  // Réactivation : inactif depuis N jours, au plus M propositions par passage.\n  joursInactivite: 60,\n  maxRelances: 5,\n  delaiDoublonJours: 7,\n  // Adresses des API (modifiables pour les tests).\n  urlBrevo: 'https://api.brevo.com/v3',\n  urlClaude: 'https://api.anthropic.com/v1',\n  listes: {\n    ROUTE_DEBUTANT: 0,\n    ROUTE_PERF: 0,\n    TRAIL_DECOUVERTE: 0,\n    TRAIL_ENDURANCE: 0,\n    A_QUALIFIER: 0,\n  },\n};\n\n// Le webhook range le formulaire dans `body` et les paramètres d'URL dans `query`.\nreturn { formulaire: $json.body ?? {}, query: $json.query ?? {}, config };\n"
+        "jsCode": "// Configuration du workflow « Qualification ».\n// C'est le seul nœud à modifier après l'import : renseigne les ID des listes\n// Brevo affichés par scripts/setup_brevo.py.\nconst config = {\n  marque: 'Pacewell',\n  modele: 'claude-haiku-5-5',\n  // Tarifs Claude Haiku 5.5 (USD par million de tokens, prompts < 100k tokens).\n  // Source : platform.claude.com/docs/en/about-claude/pricing — à revérifier de temps en temps.\n  prixEntreeParMillion: 0.10,\n  prixSortieParMillion: 0.50,\n  seuilLeadChaud: 70,\n  emailAlerte: 'simon59117@gmail.com',\n  // Alertes et validations (vers toi) / emails aux inscrits (au nom de la marque).\n  expediteur: { email: 'audit@simondelrue.fr', name: 'Pacewell CRM' },\n  expediteurMarque: { email: 'audit@simondelrue.fr', name: 'Pacewell' },\n  urlSite: 'https://pacewell.simondelrue.fr',\n  urlN8n: 'https://n8n.simondelrue.fr',\n  // Réactivation : inactif depuis N jours, au plus M propositions par passage.\n  joursInactivite: 60,\n  maxRelances: 5,\n  delaiDoublonJours: 7,\n  // Adresses des API (modifiables pour les tests).\n  urlBrevo: 'https://api.brevo.com/v3',\n  urlClaude: 'https://api.anthropic.com/v1',\n  listes: {\n    ROUTE_DEBUTANT: 0,\n    ROUTE_PERF: 0,\n    TRAIL_DECOUVERTE: 0,\n    TRAIL_ENDURANCE: 0,\n    A_QUALIFIER: 0,\n  },\n  // Klaviyo, en parallèle de Brevo (Brevo reste la référence : doublons, alertes, relances).\n  // actif : copie chaque inscrit dans Klaviyo (profil, consentement, liste du segment).\n  // bienvenueVia : 'klaviyo' = l'email de bienvenue part d'un flow Klaviyo déclenché par\n  // l'événement « Pacewell Signup » ; 'brevo' = il part de Brevo, comme avant.\n  // ID des listes affichés par scripts/setup_klaviyo.py.\n  klaviyo: {\n    actif: true,\n    bienvenueVia: 'brevo',\n    url: 'https://a.klaviyo.com/api',\n    revision: '2026-10-15',\n    metrique: 'Pacewell Signup',\n    listes: {\n      ROUTE_DEBUTANT: 'XKE3GG',\n      ROUTE_PERF: 'VKWDkU',\n      TRAIL_DECOUVERTE: 'V2hken',\n      TRAIL_ENDURANCE: 'TTuKxp',\n      A_QUALIFIER: 'SLGaQq',\n    },\n  },\n};\n\n// Le webhook range le formulaire dans `body` et les paramètres d'URL dans `query`.\nreturn { formulaire: $json.body ?? {}, query: $json.query ?? {}, config };\n"
       }
     },
     {
@@ -306,12 +306,192 @@
       }
     },
     {
+      "id": "99456221-4efd-52e3-9a8f-9177cdde5624",
+      "name": "Klaviyo actif ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2860,
+        400
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d9031ee1-442a-57dc-ae3c-2c7e9e96a0fa",
+              "leftValue": "={{ $('Configuration').item.json.config.klaviyo.actif === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ac913798-17d2-526a-b5f6-2bafd3066d9a",
+      "name": "Préparer Klaviyo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3080,
+        240
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Prépare la copie de l'inscrit dans Klaviyo, à partir des données déjà préparées pour Brevo.\n// Trois appels suivent : profil (créé ou mis à jour), ajout à la liste du segment,\n// consentement email (l'inscrit a coché la case sur la landing).\n// Dans Klaviyo, les champs personnalisés sont des « propriétés » du profil : pas besoin\n// de les créer à l'avance, contrairement aux attributs Brevo.\nconst { lead, qualification: q } = $('Préparer Brevo').item.json;\nconst { config } = $('Configuration').item.json;\nconst k = config.klaviyo;\nconst aujourdhui = new Date().toISOString().slice(0, 10);\n\nreturn {\n  listeId: k.listes[q.segment] || '',\n  profil: {\n    data: {\n      type: 'profile',\n      attributes: {\n        email: lead.email,\n        ...(lead.prenom ? { first_name: lead.prenom } : {}),\n        properties: {\n          pratique: lead.pratique,\n          frequence: lead.frequence,\n          objectif: lead.objectif,\n          budget: lead.budget,\n          segment: q.segment,\n          niveau: q.niveau,\n          score: q.score,\n          raison_ia: q.raison,\n          source_qualif: q.source,\n          cout_ia_usd: q.cout_usd,\n          qualifie_le: aujourdhui,\n          derniere_activite: aujourdhui,\n        },\n      },\n    },\n  },\n  consentement: {\n    data: {\n      type: 'profile-subscription-bulk-create-job',\n      attributes: {\n        custom_source: 'Landing Pacewell',\n        profiles: {\n          data: [{\n            type: 'profile',\n            attributes: {\n              email: lead.email,\n              subscriptions: { email: { marketing: { consent: 'SUBSCRIBED' } } },\n            },\n          }],\n        },\n      },\n    },\n  },\n};\n"
+      }
+    },
+    {
+      "id": "04bd7dfa-c285-587f-a586-02993f6dcba2",
+      "name": "Klaviyo : créer ou mettre à jour le profil",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        3300,
+        240
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuration').item.json.config.klaviyo.url }}/profile-import",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "revision",
+              "value": "={{ $('Configuration').item.json.config.klaviyo.revision }}"
+            },
+            {
+              "name": "accept",
+              "value": "application/vnd.api+json"
+            },
+            {
+              "name": "content-type",
+              "value": "application/vnd.api+json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.profil) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Klaviyo API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "55a172c7-c550-5564-8d6c-a2c44540b417",
+      "name": "Klaviyo : ajouter à la liste du segment",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        3520,
+        240
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuration').item.json.config.klaviyo.url }}/lists/{{ $('Préparer Klaviyo').item.json.listeId }}/relationships/profiles",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "revision",
+              "value": "={{ $('Configuration').item.json.config.klaviyo.revision }}"
+            },
+            {
+              "name": "accept",
+              "value": "application/vnd.api+json"
+            },
+            {
+              "name": "content-type",
+              "value": "application/vnd.api+json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ data: [{ type: 'profile', id: $json.data.id }] }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Klaviyo API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "1da11d2b-0903-52bf-a06b-ff0ae0696ea4",
+      "name": "Klaviyo : consentement email",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        3740,
+        240
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuration').item.json.config.klaviyo.url }}/profile-subscription-bulk-create-jobs",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "revision",
+              "value": "={{ $('Configuration').item.json.config.klaviyo.revision }}"
+            },
+            {
+              "name": "accept",
+              "value": "application/vnd.api+json"
+            },
+            {
+              "name": "content-type",
+              "value": "application/vnd.api+json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Préparer Klaviyo').item.json.consentement) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Klaviyo API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
       "id": "4a201d75-0a07-56e1-b2a0-02edc211b13c",
       "name": "Nouvel inscrit ?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        2860,
+        3960,
         400
       ],
       "parameters": {
@@ -345,7 +525,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3080,
+        4180,
         560
       ],
       "parameters": {
@@ -359,7 +539,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        3300,
+        4400,
         560
       ],
       "parameters": {
@@ -402,13 +582,105 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3520,
+        4620,
         560
       ],
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "// ---- Outils communs (ajoutés en tête des nœuds 08 et suivants par construire_workflow.py) ----\n// Un nœud Code de n8n ne peut pas importer de fichier : ce bloc est recopié dans chacun.\nconst e = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst aujourdhui = () => new Date().toISOString().slice(0, 10);\n// Retire une salutation en tête de texte (« Salut, ») : le gabarit ajoute déjà « Salut Prénom, ».\nconst sansSalutation = (t) => String(t ?? '').trim().replace(/^(salut|bonjour|hello|coucou|hey)\\b[^\\n.!?]{0,30}[,!.]?\\s*/i, '').replace(/^\\p{Ll}/u, (c) => c.toUpperCase());\n\nconst SEGMENTS_LIBELLES = {\n  ROUTE_DEBUTANT: 'Route · Débuter', ROUTE_PERF: 'Route · Performance',\n  TRAIL_DECOUVERTE: 'Trail · Découverte', TRAIL_ENDURANCE: 'Trail · Endurance et ultra', A_QUALIFIER: 'À qualifier',\n};\nconst NIVEAUX_LIBELLES = { debutant: 'Débutant', intermediaire: 'Intermédiaire', confirme: 'Confirmé' };\nconst REPONSES_LIBELLES = {\n  pratique: { route: 'Route', trail: 'Trail', 'les-deux': 'Route et trail' },\n  frequence: { 'moins-1': 'Moins d\\'une sortie par semaine', '1-2': '1 à 2 sorties par semaine', '3-4': '3 à 4 sorties par semaine', '5-plus': '5 sorties ou plus par semaine' },\n  objectif: { forme: 'Garder la forme', '10km': '10 km', semi: 'Semi-marathon', marathon: 'Marathon', 'trail-court': 'Trail court', ultra: 'Ultra-trail' },\n  budget: { 'moins-150': 'Moins de 150 € par an', '150-400': '150 à 400 € par an', '400-plus': 'Plus de 400 € par an' },\n};\nconst lisible = (champ, v) => REPONSES_LIBELLES[champ]?.[v] ?? v ?? '—';\n\n// Ce que l'IA n'a pas le droit d'écrire au nom de la marque : prix, promotions, liens,\n// adresses, emoji, promesses de santé. Un texte qui en contient est remplacé par le modèle.\nconst INTERDITS = [\n  [/https?:|www\\.|\\.(fr|com)\\b/i, 'lien'],\n  [/@/, 'adresse email'],\n  [/€|\\d\\s*%|\\beuros?\\b/i, 'prix ou pourcentage'],\n  [/promo|réduc|remise|solde|offert|gratuit|cadeau/i, 'promotion'],\n  [/guéri|médic|traitement/i, 'promesse de santé'],\n  [/\\p{Extended_Pictographic}/u, 'emoji'],\n];\nfunction problemeTexte(texte, max) {\n  if (typeof texte !== 'string' || !texte.trim()) return 'texte vide';\n  if (texte.length > max) return `texte trop long (${texte.length} > ${max})`;\n  for (const [motif, nom] of INTERDITS) if (motif.test(texte)) return nom;\n  return null;\n}\n\n// Lit le JSON d'une réponse Claude (réponse HTTP complète de n8n) et calcule son coût.\nfunction lireClaude(reponse, config) {\n  const corps = reponse.body || {};\n  const usage = corps.usage || {};\n  const cout = ((usage.input_tokens || 0) * config.prixEntreeParMillion\n    + (usage.output_tokens || 0) * config.prixSortieParMillion) / 1e6;\n  const arrondi = Math.round(cout * 1e6) / 1e6;\n  if (reponse.statusCode !== 200) return { erreur: `API ${reponse.statusCode || 'injoignable'}`, cout: arrondi };\n  const texte = (corps.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('');\n  try {\n    return { donnees: JSON.parse(texte.slice(texte.indexOf('{'), texte.lastIndexOf('}') + 1)), cout: arrondi };\n  } catch (err) {\n    return { erreur: 'JSON illisible', cout: arrondi };\n  }\n}\n\n// Jeton aléatoire pour les liens de validation (usage unique, stocké dans Brevo).\nfunction jeton() {\n  const octets = new Uint8Array(18);\n  if (globalThis.crypto?.getRandomValues) globalThis.crypto.getRandomValues(octets);\n  else for (let i = 0; i < octets.length; i++) octets[i] = Math.floor(Math.random() * 256);\n  return Array.from(octets, (o) => o.toString(16).padStart(2, '0')).join('');\n}\n\n// Gabarit HTML des emails de la marque : tableaux et styles en ligne (Gmail, Outlook, mobile).\nconst COULEURS = { encre: '#10213a', craie: '#e8ebee', piste: '#ff5a1f', gris: '#5b6676', filet: '#dde1e6' };\nfunction gabaritEmail({ marque, etiquette, preheader, corps, pied }) {\n  const C = COULEURS;\n  return `<!doctype html>\n<html lang=\"fr\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>${e(marque)}</title></head>\n<body style=\"margin:0;padding:0;background:${C.craie}\">\n<div style=\"display:none;max-height:0;overflow:hidden\">${e(preheader)}</div>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:${C.craie}\">\n  <tr><td align=\"center\" style=\"padding:28px 12px\">\n    <table role=\"presentation\" width=\"560\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:560px;background:#ffffff;border-radius:6px;overflow:hidden;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:${C.encre}\">\n      <tr><td style=\"background:${C.encre};padding:18px 28px\">\n        <span style=\"font-size:18px;font-weight:800;color:#ffffff;letter-spacing:-0.3px\">${e(marque.toLowerCase())}</span>\n        ${etiquette ? `<span style=\"font-size:13px;color:#aab4c3;padding-left:10px\">${e(etiquette)}</span>` : ''}\n      </td></tr>\n${corps}\n      <tr><td style=\"padding:14px 28px;background:#f4f6f8;font-size:12px;line-height:1.5;color:${C.gris}\">${pied}</td></tr>\n    </table>\n  </td></tr>\n</table>\n</body></html>`;\n}\nconst paragraphe = (texte, style = '') => `<p style=\"margin:0 0 14px;font-size:16px;line-height:1.55;${style}\">${e(texte)}</p>`;\nfunction bouton(libelle, lien, couleur = COULEURS.piste) {\n  return `<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\"><tr>\n          <td style=\"background:${couleur};border-radius:4px\"><a href=\"${e(lien)}\" style=\"display:inline-block;padding:13px 22px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none\">${e(libelle)}</a></td>\n        </tr></table>`;\n}\nconst PIED_DEMO = (marque) => `${e(marque)} est une marque fictive : cet email fait partie d'une démonstration de Simon Delrue, développeur web &amp; IA. Pour supprimer tes données, réponds simplement à cet email.`;\n// ---- Fin des outils communs ----\n\n// Étape 2 : vérifie le texte de l'IA et compose l'email de bienvenue.\n// Si l'IA est en panne ou écrit quelque chose d'interdit, un modèle rédigé à la main\n// pour le segment prend le relais : l'inscrit reçoit toujours un email correct.\nconst { lead, qualification: q } = $('Préparer Brevo').item.json;\nconst { config } = $('Configuration').item.json;\n\nconst MODELES = {\n  ROUTE_DEBUTANT: {\n    objet: 'Bienvenue : on court ensemble ?',\n    intro: 'Bienvenue dans la communauté. Reprendre ou débuter la course, c\\'est surtout trouver un rythme qui tient dans la durée.',\n    conseils: [\n      'Alterne marche et course sur tes premières sorties : la régularité compte plus que la distance.',\n      'Garde une allure où tu peux parler : c\\'est elle qui construit ton endurance.',\n      'Laisse au moins un jour de repos entre deux sorties au début.',\n    ],\n    selection: 'Commence par une paire de chaussures de route amortie, adaptée à ta foulée : c\\'est l\\'équipement qui compte le plus.',\n  },\n  ROUTE_PERF: {\n    objet: 'Bienvenue : préparons ton prochain chrono',\n    intro: 'Bienvenue. Tu as un objectif chronométré en tête, alors on va t\\'aider à arriver frais et prêt le jour J.',\n    conseils: [\n      'Garde une sortie longue par semaine, à allure facile : elle construit ta base.',\n      'Ajoute une séance de fractionné court pour gagner en vitesse sans t\\'épuiser.',\n      'Teste ta tenue et ton ravitaillement à l\\'entraînement, jamais pour la première fois en course.',\n    ],\n    selection: 'Regarde une paire de chaussures légères et dynamiques pour les séances rapides, en plus de ta paire d\\'entraînement.',\n  },\n  TRAIL_DECOUVERTE: {\n    objet: 'Bienvenue sur les sentiers',\n    intro: 'Bienvenue. Le trail, c\\'est la course avec du relief et du paysage : on t\\'accompagne pour tes premiers sentiers.',\n    conseils: [\n      'Marche dans les montées raides : tout le monde le fait, même les meilleurs.',\n      'Regarde deux ou trois mètres devant toi dans les descentes pour anticiper tes appuis.',\n      'Pars toujours avec de l\\'eau, même pour une sortie d\\'une heure.',\n    ],\n    selection: 'Une paire de chaussures de trail avec une bonne accroche changera tes sorties plus que tout le reste.',\n  },\n  TRAIL_ENDURANCE: {\n    objet: 'Bienvenue : cap sur les longues distances',\n    intro: 'Bienvenue. Tu vises les longues distances : on va parler gestion d\\'effort, matériel fiable et récupération.',\n    conseils: [\n      'Entraîne-toi à manger en courant lors de tes sorties longues, ton estomac aussi s\\'entraîne.',\n      'Ajoute du dénivelé régulièrement, en montée comme en descente.',\n      'Prévois une semaine plus légère toutes les trois ou quatre semaines pour bien assimiler.',\n    ],\n    selection: 'Regarde en priorité un sac d\\'hydratation confortable et des chaussures de trail amorties pour les longues heures.',\n  },\n};\nMODELES.A_QUALIFIER = { ...MODELES.ROUTE_DEBUTANT, objet: `Bienvenue chez ${config.marque}` };\n\n// Vérification du texte proposé par l'IA.\nconst ia = lireClaude($json, config);\nlet contenu = ia.donnees;\nlet motif = ia.erreur || null;\nif (!motif) {\n  const c = contenu;\n  motif = problemeTexte(c.objet, 70) || problemeTexte(c.intro, 320) || problemeTexte(c.selection, 240)\n    || (!Array.isArray(c.conseils) || c.conseils.length !== 3 ? 'il faut 3 conseils' : null)\n    || c.conseils.map((t) => problemeTexte(t, 200)).find(Boolean) || null;\n}\nconst source = motif ? 'modele' : 'ia';\nif (motif) contenu = MODELES[q.segment] || MODELES.A_QUALIFIER;\ncontenu = { ...contenu, intro: sansSalutation(contenu.intro) };\n\nconst prenom = lead.prenom || '';\nconst C = COULEURS;\nconst puces = contenu.conseils.map((t) => `\n            <tr>\n              <td style=\"width:22px;vertical-align:top;padding:4px 0\"><span style=\"display:inline-block;width:8px;height:8px;border-radius:99px;background:${C.piste}\"></span></td>\n              <td style=\"padding:0 0 12px;font-size:15px;line-height:1.5\">${e(t.trim())}</td>\n            </tr>`).join('');\n\nconst corps = `\n      <tr><td style=\"padding:30px 28px 6px\">\n        <h1 style=\"margin:0 0 14px;font-size:26px;line-height:1.2\">${e(prenom ? `Salut ${prenom},` : 'Salut,')}</h1>\n        ${paragraphe(contenu.intro.trim())}\n        <p style=\"margin:0;font-size:13px;color:${C.gris}\">Ton profil : <strong style=\"color:${C.encre}\">${e(SEGMENTS_LIBELLES[q.segment] ?? 'Coureur')}</strong></p>\n      </td></tr>\n      <tr><td style=\"padding:18px 28px 6px\">\n        <p style=\"margin:0 0 12px;font-size:17px;font-weight:800\">Trois conseils pour tes prochaines sorties</p>\n        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">${puces}\n        </table>\n      </td></tr>\n      <tr><td style=\"padding:6px 28px 4px\">\n        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:${C.craie};border-left:4px solid ${C.piste};border-radius:4px\">\n          <tr><td style=\"padding:14px 16px;font-size:15px;line-height:1.5\">\n            <span style=\"display:block;font-size:12px;font-weight:700;color:${C.gris};padding-bottom:4px\">Notre conseil équipement</span>${e(contenu.selection.trim())}\n          </td></tr>\n        </table>\n      </td></tr>\n      <tr><td style=\"padding:22px 28px 28px\">\n        ${bouton('Voir la sélection', config.urlSite)}\n      </td></tr>`;\n\nconst htmlContent = gabaritEmail({\n  marque: config.marque,\n  preheader: contenu.intro.trim(),\n  corps,\n  pied: PIED_DEMO(config.marque),\n});\nconst textContent = [\n  prenom ? `Salut ${prenom},` : 'Salut,',\n  '',\n  contenu.intro.trim(),\n  '',\n  'Trois conseils pour tes prochaines sorties :',\n  ...contenu.conseils.map((t) => `- ${t.trim()}`),\n  '',\n  `Notre conseil équipement : ${contenu.selection.trim()}`,\n  '',\n  `Voir la sélection : ${config.urlSite}`,\n  '',\n  `${config.marque} est une marque fictive : cet email fait partie d'une démonstration de Simon Delrue. Pour supprimer tes données, réponds à cet email.`,\n].join('\\n');\n\nreturn {\n  bienvenue: { source, motif, cout_usd: ia.cout },\n  email: {\n    sender: config.expediteurMarque,\n    to: [{ email: lead.email, ...(prenom ? { name: prenom } : {}) }],\n    replyTo: { email: config.emailAlerte },\n    subject: contenu.objet.trim(),\n    htmlContent,\n    textContent,\n    tags: ['pacewell-bienvenue'],\n  },\n};\n"
+        "jsCode": "// ---- Outils communs (ajoutés en tête des nœuds 08 et suivants par construire_workflow.py) ----\n// Un nœud Code de n8n ne peut pas importer de fichier : ce bloc est recopié dans chacun.\nconst e = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst aujourdhui = () => new Date().toISOString().slice(0, 10);\n// Retire une salutation en tête de texte (« Salut, ») : le gabarit ajoute déjà « Salut Prénom, ».\nconst sansSalutation = (t) => String(t ?? '').trim().replace(/^(salut|bonjour|hello|coucou|hey)\\b[^\\n.!?]{0,30}[,!.]?\\s*/i, '').replace(/^\\p{Ll}/u, (c) => c.toUpperCase());\n\nconst SEGMENTS_LIBELLES = {\n  ROUTE_DEBUTANT: 'Route · Débuter', ROUTE_PERF: 'Route · Performance',\n  TRAIL_DECOUVERTE: 'Trail · Découverte', TRAIL_ENDURANCE: 'Trail · Endurance et ultra', A_QUALIFIER: 'À qualifier',\n};\nconst NIVEAUX_LIBELLES = { debutant: 'Débutant', intermediaire: 'Intermédiaire', confirme: 'Confirmé' };\nconst REPONSES_LIBELLES = {\n  pratique: { route: 'Route', trail: 'Trail', 'les-deux': 'Route et trail' },\n  frequence: { 'moins-1': 'Moins d\\'une sortie par semaine', '1-2': '1 à 2 sorties par semaine', '3-4': '3 à 4 sorties par semaine', '5-plus': '5 sorties ou plus par semaine' },\n  objectif: { forme: 'Garder la forme', '10km': '10 km', semi: 'Semi-marathon', marathon: 'Marathon', 'trail-court': 'Trail court', ultra: 'Ultra-trail' },\n  budget: { 'moins-150': 'Moins de 150 € par an', '150-400': '150 à 400 € par an', '400-plus': 'Plus de 400 € par an' },\n};\nconst lisible = (champ, v) => REPONSES_LIBELLES[champ]?.[v] ?? v ?? '—';\n\n// Ce que l'IA n'a pas le droit d'écrire au nom de la marque : prix, promotions, liens,\n// adresses, emoji, promesses de santé. Un texte qui en contient est remplacé par le modèle.\nconst INTERDITS = [\n  [/https?:|www\\.|\\.(fr|com)\\b/i, 'lien'],\n  [/@/, 'adresse email'],\n  [/€|\\d\\s*%|\\beuros?\\b/i, 'prix ou pourcentage'],\n  [/promo|réduc|remise|solde|offert|gratuit|cadeau/i, 'promotion'],\n  [/guéri|médic|traitement/i, 'promesse de santé'],\n  [/\\p{Extended_Pictographic}/u, 'emoji'],\n];\nfunction problemeTexte(texte, max) {\n  if (typeof texte !== 'string' || !texte.trim()) return 'texte vide';\n  if (texte.length > max) return `texte trop long (${texte.length} > ${max})`;\n  for (const [motif, nom] of INTERDITS) if (motif.test(texte)) return nom;\n  return null;\n}\n\n// Lit le JSON d'une réponse Claude (réponse HTTP complète de n8n) et calcule son coût.\nfunction lireClaude(reponse, config) {\n  const corps = reponse.body || {};\n  const usage = corps.usage || {};\n  const cout = ((usage.input_tokens || 0) * config.prixEntreeParMillion\n    + (usage.output_tokens || 0) * config.prixSortieParMillion) / 1e6;\n  const arrondi = Math.round(cout * 1e6) / 1e6;\n  if (reponse.statusCode !== 200) return { erreur: `API ${reponse.statusCode || 'injoignable'}`, cout: arrondi };\n  const texte = (corps.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('');\n  try {\n    return { donnees: JSON.parse(texte.slice(texte.indexOf('{'), texte.lastIndexOf('}') + 1)), cout: arrondi };\n  } catch (err) {\n    return { erreur: 'JSON illisible', cout: arrondi };\n  }\n}\n\n// Jeton aléatoire pour les liens de validation (usage unique, stocké dans Brevo).\nfunction jeton() {\n  const octets = new Uint8Array(18);\n  if (globalThis.crypto?.getRandomValues) globalThis.crypto.getRandomValues(octets);\n  else for (let i = 0; i < octets.length; i++) octets[i] = Math.floor(Math.random() * 256);\n  return Array.from(octets, (o) => o.toString(16).padStart(2, '0')).join('');\n}\n\n// Gabarit HTML des emails de la marque : tableaux et styles en ligne (Gmail, Outlook, mobile).\nconst COULEURS = { encre: '#10213a', craie: '#e8ebee', piste: '#ff5a1f', gris: '#5b6676', filet: '#dde1e6' };\nfunction gabaritEmail({ marque, etiquette, preheader, corps, pied }) {\n  const C = COULEURS;\n  return `<!doctype html>\n<html lang=\"fr\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>${e(marque)}</title></head>\n<body style=\"margin:0;padding:0;background:${C.craie}\">\n<div style=\"display:none;max-height:0;overflow:hidden\">${e(preheader)}</div>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:${C.craie}\">\n  <tr><td align=\"center\" style=\"padding:28px 12px\">\n    <table role=\"presentation\" width=\"560\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:560px;background:#ffffff;border-radius:6px;overflow:hidden;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:${C.encre}\">\n      <tr><td style=\"background:${C.encre};padding:18px 28px\">\n        <span style=\"font-size:18px;font-weight:800;color:#ffffff;letter-spacing:-0.3px\">${e(marque.toLowerCase())}</span>\n        ${etiquette ? `<span style=\"font-size:13px;color:#aab4c3;padding-left:10px\">${e(etiquette)}</span>` : ''}\n      </td></tr>\n${corps}\n      <tr><td style=\"padding:14px 28px;background:#f4f6f8;font-size:12px;line-height:1.5;color:${C.gris}\">${pied}</td></tr>\n    </table>\n  </td></tr>\n</table>\n</body></html>`;\n}\nconst paragraphe = (texte, style = '') => `<p style=\"margin:0 0 14px;font-size:16px;line-height:1.55;${style}\">${e(texte)}</p>`;\nfunction bouton(libelle, lien, couleur = COULEURS.piste) {\n  return `<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\"><tr>\n          <td style=\"background:${couleur};border-radius:4px\"><a href=\"${e(lien)}\" style=\"display:inline-block;padding:13px 22px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none\">${e(libelle)}</a></td>\n        </tr></table>`;\n}\nconst PIED_DEMO = (marque) => `${e(marque)} est une marque fictive : cet email fait partie d'une démonstration de Simon Delrue, développeur web &amp; IA. Pour supprimer tes données, réponds simplement à cet email.`;\n// ---- Fin des outils communs ----\n\n// Étape 2 : vérifie le texte de l'IA et compose l'email de bienvenue.\n// Si l'IA est en panne ou écrit quelque chose d'interdit, un modèle rédigé à la main\n// pour le segment prend le relais : l'inscrit reçoit toujours un email correct.\nconst { lead, qualification: q } = $('Préparer Brevo').item.json;\nconst { config } = $('Configuration').item.json;\n\nconst MODELES = {\n  ROUTE_DEBUTANT: {\n    objet: 'Bienvenue : on court ensemble ?',\n    intro: 'Bienvenue dans la communauté. Reprendre ou débuter la course, c\\'est surtout trouver un rythme qui tient dans la durée.',\n    conseils: [\n      'Alterne marche et course sur tes premières sorties : la régularité compte plus que la distance.',\n      'Garde une allure où tu peux parler : c\\'est elle qui construit ton endurance.',\n      'Laisse au moins un jour de repos entre deux sorties au début.',\n    ],\n    selection: 'Commence par une paire de chaussures de route amortie, adaptée à ta foulée : c\\'est l\\'équipement qui compte le plus.',\n  },\n  ROUTE_PERF: {\n    objet: 'Bienvenue : préparons ton prochain chrono',\n    intro: 'Bienvenue. Tu as un objectif chronométré en tête, alors on va t\\'aider à arriver frais et prêt le jour J.',\n    conseils: [\n      'Garde une sortie longue par semaine, à allure facile : elle construit ta base.',\n      'Ajoute une séance de fractionné court pour gagner en vitesse sans t\\'épuiser.',\n      'Teste ta tenue et ton ravitaillement à l\\'entraînement, jamais pour la première fois en course.',\n    ],\n    selection: 'Regarde une paire de chaussures légères et dynamiques pour les séances rapides, en plus de ta paire d\\'entraînement.',\n  },\n  TRAIL_DECOUVERTE: {\n    objet: 'Bienvenue sur les sentiers',\n    intro: 'Bienvenue. Le trail, c\\'est la course avec du relief et du paysage : on t\\'accompagne pour tes premiers sentiers.',\n    conseils: [\n      'Marche dans les montées raides : tout le monde le fait, même les meilleurs.',\n      'Regarde deux ou trois mètres devant toi dans les descentes pour anticiper tes appuis.',\n      'Pars toujours avec de l\\'eau, même pour une sortie d\\'une heure.',\n    ],\n    selection: 'Une paire de chaussures de trail avec une bonne accroche changera tes sorties plus que tout le reste.',\n  },\n  TRAIL_ENDURANCE: {\n    objet: 'Bienvenue : cap sur les longues distances',\n    intro: 'Bienvenue. Tu vises les longues distances : on va parler gestion d\\'effort, matériel fiable et récupération.',\n    conseils: [\n      'Entraîne-toi à manger en courant lors de tes sorties longues, ton estomac aussi s\\'entraîne.',\n      'Ajoute du dénivelé régulièrement, en montée comme en descente.',\n      'Prévois une semaine plus légère toutes les trois ou quatre semaines pour bien assimiler.',\n    ],\n    selection: 'Regarde en priorité un sac d\\'hydratation confortable et des chaussures de trail amorties pour les longues heures.',\n  },\n};\nMODELES.A_QUALIFIER = { ...MODELES.ROUTE_DEBUTANT, objet: `Bienvenue chez ${config.marque}` };\n\n// Vérification du texte proposé par l'IA.\nconst ia = lireClaude($json, config);\nlet contenu = ia.donnees;\nlet motif = ia.erreur || null;\nif (!motif) {\n  const c = contenu;\n  motif = problemeTexte(c.objet, 70) || problemeTexte(c.intro, 320) || problemeTexte(c.selection, 240)\n    || (!Array.isArray(c.conseils) || c.conseils.length !== 3 ? 'il faut 3 conseils' : null)\n    || c.conseils.map((t) => problemeTexte(t, 200)).find(Boolean) || null;\n}\nconst source = motif ? 'modele' : 'ia';\nif (motif) contenu = MODELES[q.segment] || MODELES.A_QUALIFIER;\ncontenu = { ...contenu, intro: sansSalutation(contenu.intro) };\n\nconst prenom = lead.prenom || '';\nconst C = COULEURS;\nconst puces = contenu.conseils.map((t) => `\n            <tr>\n              <td style=\"width:22px;vertical-align:top;padding:4px 0\"><span style=\"display:inline-block;width:8px;height:8px;border-radius:99px;background:${C.piste}\"></span></td>\n              <td style=\"padding:0 0 12px;font-size:15px;line-height:1.5\">${e(t.trim())}</td>\n            </tr>`).join('');\n\nconst corps = `\n      <tr><td style=\"padding:30px 28px 6px\">\n        <h1 style=\"margin:0 0 14px;font-size:26px;line-height:1.2\">${e(prenom ? `Salut ${prenom},` : 'Salut,')}</h1>\n        ${paragraphe(contenu.intro.trim())}\n        <p style=\"margin:0;font-size:13px;color:${C.gris}\">Ton profil : <strong style=\"color:${C.encre}\">${e(SEGMENTS_LIBELLES[q.segment] ?? 'Coureur')}</strong></p>\n      </td></tr>\n      <tr><td style=\"padding:18px 28px 6px\">\n        <p style=\"margin:0 0 12px;font-size:17px;font-weight:800\">Trois conseils pour tes prochaines sorties</p>\n        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">${puces}\n        </table>\n      </td></tr>\n      <tr><td style=\"padding:6px 28px 4px\">\n        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:${C.craie};border-left:4px solid ${C.piste};border-radius:4px\">\n          <tr><td style=\"padding:14px 16px;font-size:15px;line-height:1.5\">\n            <span style=\"display:block;font-size:12px;font-weight:700;color:${C.gris};padding-bottom:4px\">Notre conseil équipement</span>${e(contenu.selection.trim())}\n          </td></tr>\n        </table>\n      </td></tr>\n      <tr><td style=\"padding:22px 28px 28px\">\n        ${bouton('Voir la sélection', config.urlSite)}\n      </td></tr>`;\n\nconst htmlContent = gabaritEmail({\n  marque: config.marque,\n  preheader: contenu.intro.trim(),\n  corps,\n  pied: PIED_DEMO(config.marque),\n});\nconst textContent = [\n  prenom ? `Salut ${prenom},` : 'Salut,',\n  '',\n  contenu.intro.trim(),\n  '',\n  'Trois conseils pour tes prochaines sorties :',\n  ...contenu.conseils.map((t) => `- ${t.trim()}`),\n  '',\n  `Notre conseil équipement : ${contenu.selection.trim()}`,\n  '',\n  `Voir la sélection : ${config.urlSite}`,\n  '',\n  `${config.marque} est une marque fictive : cet email fait partie d'une démonstration de Simon Delrue. Pour supprimer tes données, réponds à cet email.`,\n].join('\\n');\n\nreturn {\n  bienvenue: { source, motif, cout_usd: ia.cout },\n  // Le contenu vérifié, réutilisé par l'événement Klaviyo quand la bienvenue part de Klaviyo.\n  contenu: {\n    objet: contenu.objet.trim(),\n    intro: contenu.intro.trim(),\n    conseils: contenu.conseils.map((t) => t.trim()),\n    selection: contenu.selection.trim(),\n  },\n  email: {\n    sender: config.expediteurMarque,\n    to: [{ email: lead.email, ...(prenom ? { name: prenom } : {}) }],\n    replyTo: { email: config.emailAlerte },\n    subject: contenu.objet.trim(),\n    htmlContent,\n    textContent,\n    tags: ['pacewell-bienvenue'],\n  },\n};\n"
       }
+    },
+    {
+      "id": "70ebe775-04f9-5e12-9858-8de5565e00f1",
+      "name": "Bienvenue par Klaviyo ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4840,
+        560
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "3ab0ecc8-b35a-58fd-9012-be1e4d92cb71",
+              "leftValue": "={{ $('Configuration').item.json.config.klaviyo.actif === true && $('Configuration').item.json.config.klaviyo.bienvenueVia === 'klaviyo' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4b7171a6-1290-55b2-8e57-42f55d729f56",
+      "name": "Préparer l'événement Klaviyo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5060,
+        480
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// ---- Outils communs (ajoutés en tête des nœuds 08 et suivants par construire_workflow.py) ----\n// Un nœud Code de n8n ne peut pas importer de fichier : ce bloc est recopié dans chacun.\nconst e = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst aujourdhui = () => new Date().toISOString().slice(0, 10);\n// Retire une salutation en tête de texte (« Salut, ») : le gabarit ajoute déjà « Salut Prénom, ».\nconst sansSalutation = (t) => String(t ?? '').trim().replace(/^(salut|bonjour|hello|coucou|hey)\\b[^\\n.!?]{0,30}[,!.]?\\s*/i, '').replace(/^\\p{Ll}/u, (c) => c.toUpperCase());\n\nconst SEGMENTS_LIBELLES = {\n  ROUTE_DEBUTANT: 'Route · Débuter', ROUTE_PERF: 'Route · Performance',\n  TRAIL_DECOUVERTE: 'Trail · Découverte', TRAIL_ENDURANCE: 'Trail · Endurance et ultra', A_QUALIFIER: 'À qualifier',\n};\nconst NIVEAUX_LIBELLES = { debutant: 'Débutant', intermediaire: 'Intermédiaire', confirme: 'Confirmé' };\nconst REPONSES_LIBELLES = {\n  pratique: { route: 'Route', trail: 'Trail', 'les-deux': 'Route et trail' },\n  frequence: { 'moins-1': 'Moins d\\'une sortie par semaine', '1-2': '1 à 2 sorties par semaine', '3-4': '3 à 4 sorties par semaine', '5-plus': '5 sorties ou plus par semaine' },\n  objectif: { forme: 'Garder la forme', '10km': '10 km', semi: 'Semi-marathon', marathon: 'Marathon', 'trail-court': 'Trail court', ultra: 'Ultra-trail' },\n  budget: { 'moins-150': 'Moins de 150 € par an', '150-400': '150 à 400 € par an', '400-plus': 'Plus de 400 € par an' },\n};\nconst lisible = (champ, v) => REPONSES_LIBELLES[champ]?.[v] ?? v ?? '—';\n\n// Ce que l'IA n'a pas le droit d'écrire au nom de la marque : prix, promotions, liens,\n// adresses, emoji, promesses de santé. Un texte qui en contient est remplacé par le modèle.\nconst INTERDITS = [\n  [/https?:|www\\.|\\.(fr|com)\\b/i, 'lien'],\n  [/@/, 'adresse email'],\n  [/€|\\d\\s*%|\\beuros?\\b/i, 'prix ou pourcentage'],\n  [/promo|réduc|remise|solde|offert|gratuit|cadeau/i, 'promotion'],\n  [/guéri|médic|traitement/i, 'promesse de santé'],\n  [/\\p{Extended_Pictographic}/u, 'emoji'],\n];\nfunction problemeTexte(texte, max) {\n  if (typeof texte !== 'string' || !texte.trim()) return 'texte vide';\n  if (texte.length > max) return `texte trop long (${texte.length} > ${max})`;\n  for (const [motif, nom] of INTERDITS) if (motif.test(texte)) return nom;\n  return null;\n}\n\n// Lit le JSON d'une réponse Claude (réponse HTTP complète de n8n) et calcule son coût.\nfunction lireClaude(reponse, config) {\n  const corps = reponse.body || {};\n  const usage = corps.usage || {};\n  const cout = ((usage.input_tokens || 0) * config.prixEntreeParMillion\n    + (usage.output_tokens || 0) * config.prixSortieParMillion) / 1e6;\n  const arrondi = Math.round(cout * 1e6) / 1e6;\n  if (reponse.statusCode !== 200) return { erreur: `API ${reponse.statusCode || 'injoignable'}`, cout: arrondi };\n  const texte = (corps.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('');\n  try {\n    return { donnees: JSON.parse(texte.slice(texte.indexOf('{'), texte.lastIndexOf('}') + 1)), cout: arrondi };\n  } catch (err) {\n    return { erreur: 'JSON illisible', cout: arrondi };\n  }\n}\n\n// Jeton aléatoire pour les liens de validation (usage unique, stocké dans Brevo).\nfunction jeton() {\n  const octets = new Uint8Array(18);\n  if (globalThis.crypto?.getRandomValues) globalThis.crypto.getRandomValues(octets);\n  else for (let i = 0; i < octets.length; i++) octets[i] = Math.floor(Math.random() * 256);\n  return Array.from(octets, (o) => o.toString(16).padStart(2, '0')).join('');\n}\n\n// Gabarit HTML des emails de la marque : tableaux et styles en ligne (Gmail, Outlook, mobile).\nconst COULEURS = { encre: '#10213a', craie: '#e8ebee', piste: '#ff5a1f', gris: '#5b6676', filet: '#dde1e6' };\nfunction gabaritEmail({ marque, etiquette, preheader, corps, pied }) {\n  const C = COULEURS;\n  return `<!doctype html>\n<html lang=\"fr\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>${e(marque)}</title></head>\n<body style=\"margin:0;padding:0;background:${C.craie}\">\n<div style=\"display:none;max-height:0;overflow:hidden\">${e(preheader)}</div>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:${C.craie}\">\n  <tr><td align=\"center\" style=\"padding:28px 12px\">\n    <table role=\"presentation\" width=\"560\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:560px;background:#ffffff;border-radius:6px;overflow:hidden;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:${C.encre}\">\n      <tr><td style=\"background:${C.encre};padding:18px 28px\">\n        <span style=\"font-size:18px;font-weight:800;color:#ffffff;letter-spacing:-0.3px\">${e(marque.toLowerCase())}</span>\n        ${etiquette ? `<span style=\"font-size:13px;color:#aab4c3;padding-left:10px\">${e(etiquette)}</span>` : ''}\n      </td></tr>\n${corps}\n      <tr><td style=\"padding:14px 28px;background:#f4f6f8;font-size:12px;line-height:1.5;color:${C.gris}\">${pied}</td></tr>\n    </table>\n  </td></tr>\n</table>\n</body></html>`;\n}\nconst paragraphe = (texte, style = '') => `<p style=\"margin:0 0 14px;font-size:16px;line-height:1.55;${style}\">${e(texte)}</p>`;\nfunction bouton(libelle, lien, couleur = COULEURS.piste) {\n  return `<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\"><tr>\n          <td style=\"background:${couleur};border-radius:4px\"><a href=\"${e(lien)}\" style=\"display:inline-block;padding:13px 22px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none\">${e(libelle)}</a></td>\n        </tr></table>`;\n}\nconst PIED_DEMO = (marque) => `${e(marque)} est une marque fictive : cet email fait partie d'une démonstration de Simon Delrue, développeur web &amp; IA. Pour supprimer tes données, réponds simplement à cet email.`;\n// ---- Fin des outils communs ----\n\n// Envoie le contenu de la bienvenue (déjà vérifié par « Composer la bienvenue ») à Klaviyo,\n// sous forme d'événement « Pacewell Signup ». Le flow Klaviyo déclenché par cet événement\n// affiche ces propriétés dans son modèle ({{ event.objet }}, {{ event.intro }}…).\n// unique_id : si n8n rejoue l'exécution, Klaviyo n'enregistre l'événement qu'une fois.\nconst { lead, qualification: q } = $('Préparer Brevo').item.json;\nconst { config } = $('Configuration').item.json;\nconst { contenu, bienvenue } = $json;\n\nreturn {\n  evenement: {\n    data: {\n      type: 'event',\n      attributes: {\n        properties: {\n          objet: contenu.objet,\n          intro: contenu.intro,\n          conseil_1: contenu.conseils[0],\n          conseil_2: contenu.conseils[1],\n          conseil_3: contenu.conseils[2],\n          selection: contenu.selection,\n          segment: q.segment,\n          segment_libelle: SEGMENTS_LIBELLES[q.segment] ?? 'Coureur',\n          niveau: q.niveau,\n          score: q.score,\n          source_texte: bienvenue.source,\n          url_site: config.urlSite,\n        },\n        unique_id: `bienvenue-${lead.email}`,\n        metric: { data: { type: 'metric', attributes: { name: config.klaviyo.metrique } } },\n        profile: {\n          data: {\n            type: 'profile',\n            attributes: { email: lead.email, ...(lead.prenom ? { first_name: lead.prenom } : {}) },\n          },\n        },\n      },\n    },\n  },\n};\n"
+      }
+    },
+    {
+      "id": "bcfbb6b4-297e-5e30-850f-fb6d57450d6b",
+      "name": "Klaviyo : événement Pacewell Signup",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        5280,
+        480
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuration').item.json.config.klaviyo.url }}/events",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "revision",
+              "value": "={{ $('Configuration').item.json.config.klaviyo.revision }}"
+            },
+            {
+              "name": "accept",
+              "value": "application/vnd.api+json"
+            },
+            {
+              "name": "content-type",
+              "value": "application/vnd.api+json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.evenement) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Klaviyo API"
+        }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "id": "793ad902-5a2e-5429-b4cf-c1ca14ec8f55",
@@ -416,8 +688,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        3740,
-        560
+        5060,
+        660
       ],
       "parameters": {
         "method": "POST",
@@ -443,7 +715,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        3960,
+        5500,
         400
       ],
       "parameters": {
@@ -477,7 +749,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4180,
+        5720,
         300
       ],
       "parameters": {
@@ -491,7 +763,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        4400,
+        5940,
         300
       ],
       "parameters": {
@@ -657,6 +929,68 @@
       "main": [
         [
           {
+            "node": "Klaviyo actif ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Klaviyo actif ?": {
+      "main": [
+        [
+          {
+            "node": "Préparer Klaviyo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nouvel inscrit ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer Klaviyo": {
+      "main": [
+        [
+          {
+            "node": "Klaviyo : créer ou mettre à jour le profil",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Klaviyo : créer ou mettre à jour le profil": {
+      "main": [
+        [
+          {
+            "node": "Klaviyo : ajouter à la liste du segment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Klaviyo : ajouter à la liste du segment": {
+      "main": [
+        [
+          {
+            "node": "Klaviyo : consentement email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Klaviyo : consentement email": {
+      "main": [
+        [
+          {
             "node": "Nouvel inscrit ?",
             "type": "main",
             "index": 0
@@ -708,7 +1042,47 @@
       "main": [
         [
           {
+            "node": "Bienvenue par Klaviyo ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bienvenue par Klaviyo ?": {
+      "main": [
+        [
+          {
+            "node": "Préparer l'événement Klaviyo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
             "node": "Brevo : envoyer la bienvenue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer l'événement Klaviyo": {
+      "main": [
+        [
+          {
+            "node": "Klaviyo : événement Pacewell Signup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Klaviyo : événement Pacewell Signup": {
+      "main": [
+        [
+          {
+            "node": "Lead chaud ?",
             "type": "main",
             "index": 0
           }
