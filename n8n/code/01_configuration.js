@@ -36,7 +36,7 @@ const config = {
   // ID des listes affichés par scripts/setup_klaviyo.py.
   klaviyo: {
     actif: true,
-    bienvenueVia: 'brevo',
+    bienvenueVia: 'klaviyo',
     url: 'https://a.klaviyo.com/api',
     revision: '2026-10-15',
     metrique: 'Pacewell Signup',
