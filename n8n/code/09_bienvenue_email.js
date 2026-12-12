@@ -115,6 +115,13 @@ const textContent = [
 
 return {
   bienvenue: { source, motif, cout_usd: ia.cout },
+  // Le contenu vérifié, réutilisé par l'événement Klaviyo quand la bienvenue part de Klaviyo.
+  contenu: {
+    objet: contenu.objet.trim(),
+    intro: contenu.intro.trim(),
+    conseils: contenu.conseils.map((t) => t.trim()),
+    selection: contenu.selection.trim(),
+  },
   email: {
     sender: config.expediteurMarque,
     to: [{ email: lead.email, ...(prenom ? { name: prenom } : {}) }],

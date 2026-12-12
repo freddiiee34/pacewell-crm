@@ -29,6 +29,25 @@ const config = {
     TRAIL_ENDURANCE: 0,
     A_QUALIFIER: 0,
   },
+  // Klaviyo, en parallèle de Brevo (Brevo reste la référence : doublons, alertes, relances).
+  // actif : copie chaque inscrit dans Klaviyo (profil, consentement, liste du segment).
+  // bienvenueVia : 'klaviyo' = l'email de bienvenue part d'un flow Klaviyo déclenché par
+  // l'événement « Pacewell Signup » ; 'brevo' = il part de Brevo, comme avant.
+  // ID des listes affichés par scripts/setup_klaviyo.py.
+  klaviyo: {
+    actif: true,
+    bienvenueVia: 'brevo',
+    url: 'https://a.klaviyo.com/api',
+    revision: '2026-10-15',
+    metrique: 'Pacewell Signup',
+    listes: {
+      ROUTE_DEBUTANT: 'XKE3GG',
+      ROUTE_PERF: 'VKWDkU',
+      TRAIL_DECOUVERTE: 'V2hken',
+      TRAIL_ENDURANCE: 'TTuKxp',
+      A_QUALIFIER: 'SLGaQq',
+    },
+  },
 };
 
 // Le webhook range le formulaire dans `body` et les paramètres d'URL dans `query`.
