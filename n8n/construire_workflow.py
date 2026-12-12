@@ -98,11 +98,15 @@ class Workflow:
     def klaviyo(self, nom, chemin, corps, x, y):
         """Appel à l'API Klaviyo : en-tête revision obligatoire, format JSON:API.
         En cas d'erreur Klaviyo, le workflow continue : Brevo reste la référence."""
-        return self.http(nom, "POST", "={{ " + CONF + ".klaviyo.url }}" + chemin, x, y, CRED_KLAVIYO, corps=corps,
+        nom = self.http(nom, "POST", "={{ " + CONF + ".klaviyo.url }}" + chemin, x, y, CRED_KLAVIYO, corps=corps,
                          entetes={"revision": "={{ " + CONF + ".klaviyo.revision }}",
                                   "accept": "application/vnd.api+json",
                                   "content-type": "application/vnd.api+json"},
                          continuer=True)
+        # Klaviyo répond en application/vnd.api+json : sans ce réglage, n8n laisse la réponse
+        # en texte brut et $json.data.id (profil créé) est introuvable au nœud suivant.
+        self.noeuds[-1]["parameters"]["options"]["response"] = {"response": {"responseFormat": "json"}}
+        return nom
 
     def webhook(self, nom, methode, chemin, x, y, origine=None):
         options = {"allowedOrigins": origine} if origine else {}
