@@ -12,6 +12,7 @@ Pacewell est une **marque fictive** (boutique en ligne de running et de trail) c
 | 2. Personnalisation | Email de bienvenue aux couleurs de la marque, objet et conseils rédigés par l'IA | Livré et testé |
 | 3. Réactivation | Inscrits inactifs depuis plus de 60 jours, relance proposée par l'IA, validation humaine | Livré et testé |
 | 4. Mesure | Tableau de bord public, journal des décisions, coût par lead, évaluation sur 30 profils | Livré et testé |
+| 5. Klaviyo | Copie des inscrits dans Klaviyo (profil, consentement, liste du segment), bienvenue par flow Klaviyo | Livré et testé |
 
 Démo : [pacewell.simondelrue.fr](https://pacewell.simondelrue.fr) · tableau de bord : [pacewell.simondelrue.fr/tableau-de-bord](https://pacewell.simondelrue.fr/tableau-de-bord)
 
@@ -45,6 +46,26 @@ Landing ──POST──▶ Webhook n8n
 
 **Segments** : `ROUTE_DEBUTANT`, `ROUTE_PERF`, `TRAIL_DECOUVERTE`, `TRAIL_ENDURANCE`, plus `A_QUALIFIER` (repli).
 
+### Étape 5 : Klaviyo en parallèle de Brevo
+
+Le même workflow alimente aussi Klaviyo, l'outil de référence en e-commerce. L'architecture ne dépend pas d'un seul outil : un réglage du nœud **Configuration** suffit.
+
+```
+Brevo : créer ou mettre à jour
+  └─ Klaviyo actif ? ──▶ Klaviyo : profil (POST /api/profile-import, propriétés segment, score, raison…)
+                        ├─ Klaviyo : ajout à la liste du segment
+                        └─ Klaviyo : consentement email (case cochée sur la landing)
+Composer la bienvenue (texte de l'IA déjà vérifié)
+  └─ Bienvenue par Klaviyo ? ──oui──▶ événement « Pacewell Signup » ──▶ flow Klaviyo (modèle klaviyo/bienvenue.html)
+                              └─non──▶ Brevo : email transactionnel, comme avant
+```
+
+- `config.klaviyo.actif` : copie les inscrits dans Klaviyo.
+- `config.klaviyo.bienvenueVia` : `'klaviyo'` (flow déclenché par l'événement) ou `'brevo'`.
+- **Brevo reste la référence** pour le dédoublonnage, les alertes et les relances. Une erreur Klaviyo n'arrête jamais le workflow.
+- Dans Klaviyo, pas d'attributs à créer à l'avance : les propriétés de profil sont libres. Chaque appel porte l'en-tête `revision` (version de l'API).
+- L'événement porte un `unique_id` : si n8n rejoue une exécution, Klaviyo ne déclenche pas une deuxième bienvenue.
+
 ### Étape 3 : réactivation avec validation humaine
 
 ```
@@ -77,8 +98,8 @@ Clic ─▶ page de confirmation (le lien seul ne déclenche rien)
 ### Tests
 
 ```bash
-node --test tests/*.test.mjs          # 49 tests : code des nœuds n8n
-python3 -m pytest -q tests/           # 3 tests : script Brevo
+node --test tests/*.test.mjs          # 56 tests : code des nœuds n8n (dont Klaviyo)
+python3 -m pytest -q tests/           # 7 tests : scripts Brevo et Klaviyo
 python3 tests/n8n/e2e.py <chemin vers n8n>   # 10 scénarios dans un vrai n8n
 ```
 
@@ -102,14 +123,26 @@ python scripts\setup_brevo.py
 
 Le script crée les attributs et les 5 listes, puis affiche leurs ID.
 
+### 2 bis. Préparer Klaviyo (optionnel)
+
+Clé privée Klaviyo (**Settings › API keys**, accès personnalisés : Events, List, Profiles, Segments, Subscriptions, Templates en écriture ; Accounts, Campaigns, Flows, Metrics en lecture), puis :
+
+```
+set KLAVIYO_API_KEY=pk_...         (Windows)
+python scripts\setup_klaviyo.py
+```
+
+Le script crée les 5 listes et le modèle d'email de bienvenue, puis affiche les ID à coller dans `config.klaviyo.listes`. Dans Klaviyo, créer ensuite un flow déclenché par la métrique **Pacewell Signup** (elle apparaît après la première inscription) qui envoie ce modèle, puis passer `bienvenueVia` à `'klaviyo'`.
+
 ### 3. Les identifiants dans n8n
 
-**Credentials › New › Header Auth**, deux fois :
+**Credentials › New › Header Auth** :
 
 | Nom | Name (en-tête) | Value |
 | --- | --- | --- |
 | `Brevo API` | `api-key` | clé API Brevo |
 | `Claude API` | `x-api-key` | clé API Anthropic (console.anthropic.com) |
+| `Klaviyo API` | `Authorization` | `Klaviyo-API-Key pk_...` (si Klaviyo est utilisé) |
 
 ### 4. Importer et configurer les workflows
 
