@@ -82,4 +82,7 @@ test('workflow : la branche Klaviyo est bien reliée', () => {
   const k = wf.nodes.find((n) => n.name === 'Klaviyo : événement Pacewell Signup');
   assert.equal(k.onError, 'continueRegularOutput');
   assert.ok(k.parameters.headerParameters.parameters.some((h) => h.name === 'revision'));
+  // Réponse JSON:API lue comme du JSON (sinon l'id du profil reste dans une chaîne).
+  const profil = wf.nodes.find((n) => n.name === 'Klaviyo : créer ou mettre à jour le profil');
+  assert.equal(profil.parameters.options.response.response.responseFormat, 'json');
 });
