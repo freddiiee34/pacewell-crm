@@ -13,6 +13,7 @@ Pacewell est une **marque fictive** (boutique en ligne de running et de trail) c
 | 3. Réactivation | Inscrits inactifs depuis plus de 60 jours, relance proposée par l'IA, validation humaine | Livré et testé |
 | 4. Mesure | Tableau de bord public, journal des décisions, coût par lead, évaluation sur 30 profils | Livré et testé |
 | 5. Klaviyo | Copie des inscrits dans Klaviyo (profil, consentement, liste du segment), bienvenue par flow Klaviyo | Livré et testé |
+| 6. Audit Klaviyo | Outil d'audit de compte Klaviyo : flows essentiels, performances, plan d'action rédigé par l'IA | Livré et testé |
 
 Démo : [pacewell.simondelrue.fr](https://pacewell.simondelrue.fr) · tableau de bord : [pacewell.simondelrue.fr/tableau-de-bord](https://pacewell.simondelrue.fr/tableau-de-bord)
 
@@ -66,6 +67,28 @@ Composer la bienvenue (texte de l'IA déjà vérifié)
 - Dans Klaviyo, pas d'attributs à créer à l'avance : les propriétés de profil sont libres. Chaque appel porte l'en-tête `revision` (version de l'API).
 - L'événement porte un `unique_id` : si n8n rejoue une exécution, Klaviyo ne déclenche pas une deuxième bienvenue.
 
+### Étape 6 : auditeur de compte Klaviyo
+
+Page : [n8n.simondelrue.fr/webhook/audit-klaviyo](https://n8n.simondelrue.fr/webhook/audit-klaviyo) (compte de démo Pacewell).
+
+Un clic lance l'audit d'un compte Klaviyo en quelques secondes :
+
+```
+POST /webhook/audit-klaviyo
+  ├─ Klaviyo (lecture seule) : compte, flows, listes, segments, métriques, modèles
+  ├─ Klaviyo : statistiques des flows sur 90 jours (flow-values-reports)
+  ├─ Règles fixes : 6 flows essentiels (bienvenue, panier, après-achat, navigation, winback, sunset),
+  │                 boutique connectée ou non, brouillons, ouvertures, clics, désinscriptions → score sur 100
+  ├─ Claude Haiku 5.5 : synthèse, 3 priorités (impact, effort, étapes dans Klaviyo), victoire rapide
+  │                     ──(panne ou format inattendu)──▶ priorités issues des règles
+  └─ Rapport JSON affiché par la page (servie par le même webhook en GET)
+```
+
+- **Aucune donnée personnelle lue** : l'audit porte sur la configuration et des chiffres agrégés, jamais sur les profils.
+- **Chaque appel Klaviyo peut échouer sans casser l'audit** : le rapport sort avec ce qui a pu être lu.
+- Coût observé : environ 0,0006 $ par audit, 6 à 7 secondes.
+- Code : `klaviyo/audit/` (nœuds testés), assemblé par `python3 n8n/construire_audit.py` en `n8n/klaviyo-audit.json`.
+
 ### Étape 3 : réactivation avec validation humaine
 
 ```
@@ -98,7 +121,7 @@ Clic ─▶ page de confirmation (le lien seul ne déclenche rien)
 ### Tests
 
 ```bash
-node --test tests/*.test.mjs          # 56 tests : code des nœuds n8n (dont Klaviyo)
+node --test tests/*.test.mjs          # 67 tests : code des nœuds n8n (dont Klaviyo et l'audit)
 python3 -m pytest -q tests/           # 7 tests : scripts Brevo et Klaviyo
 python3 tests/n8n/e2e.py <chemin vers n8n>   # 10 scénarios dans un vrai n8n
 ```
