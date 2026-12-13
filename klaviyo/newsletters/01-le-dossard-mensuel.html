@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Le Dossard · décembre</title></head>
+<body style="margin:0;padding:0;background:#e8ebee">
+<div style="display:none;max-height:0;overflow:hidden">Ton plan d'entraînement du mois, nos coups de cœur et la course à ne pas manquer.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e8ebee">
+  <tr><td align="center" style="padding:28px 12px">
+    <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:6px;overflow:hidden;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#10213a">
+      <tr><td style="background:#10213a;padding:18px 28px">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+          <td style="font-size:18px;font-weight:800;color:#ffffff;letter-spacing:-0.3px">pacewell</td>
+          <td align="right" style="font-size:12px;color:#aab4c3;letter-spacing:.06em;text-transform:uppercase">Le Dossard · n°12</td>
+        </tr></table>
+      </td></tr>
+      <tr><td style="padding:26px 28px 6px"><h1 style="margin:0 0 12px;font-size:26px;line-height:1.2;letter-spacing:-0.4px">Salut{% if person.first_name %} {{ person.first_name }}{% endif %}, voici ton Dossard de décembre</h1><p style="margin:0 0 14px;font-size:16px;line-height:1.6;color:#5b6676">Décembre, c'est le mois où l'on pose les bases de la saison. Au programme : une séance taillée pour ton profil, trois équipements testés par l'équipe et une course pour finir l'année en beauté.</p></td></tr>
+      <tr><td style="padding:8px 28px 6px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+          <td height="180" align="center" valign="middle" style="background:#10213a;border-radius:4px;font-size:30px;font-weight:800;color:#ffffff;letter-spacing:-0.5px;padding:0 20px">Hiver = saison de fond</td>
+        </tr></table></td></tr>
+      <tr><td style="padding:22px 28px 6px"><p style="margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#ff5a1f">Ta séance du mois</p>{% if person|lookup:'segment' == 'TRAIL_ENDURANCE' %}<p style="margin:0 0 14px;font-size:16px;line-height:1.6;"><strong>Pour ton ultra :</strong> cette semaine, une sortie longue de 3 h en terrain vallonné, en mangeant toutes les 45 minutes. Ton estomac s'entraîne aussi.</p>
+{% elif person|lookup:'segment' == 'TRAIL_DECOUVERTE' %}<p style="margin:0 0 14px;font-size:16px;line-height:1.6;"><strong>Pour tes sentiers :</strong> choisis une boucle de 8 à 10 km avec un peu de dénivelé, et marche sans complexe dans les montées raides.</p>
+{% elif person|lookup:'segment' == 'ROUTE_PERF' %}<p style="margin:0 0 14px;font-size:16px;line-height:1.6;"><strong>Pour ton chrono :</strong> 6 × 1 000 m à allure semi, 2 minutes de récupération. Une séance clé à placer en milieu de semaine.</p>
+{% else %}<p style="margin:0 0 14px;font-size:16px;line-height:1.6;"><strong>Pour bien démarrer :</strong> trois sorties de 30 minutes cette semaine, en alternant 4 minutes de course et 1 minute de marche.</p>
+{% endif %}</td></tr>
+      <tr><td style="padding:18px 28px 4px"><div style="border-top:1px solid #dde1e6"></div></td></tr>
+      <tr><td style="padding:18px 28px 10px"><p style="margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#ff5a1f">Testé par l'équipe</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 -6px"><tr>
+          <td width="33%" valign="top" style="padding:0 6px">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+              <tr><td height="110" align="center" valign="middle" style="background:#2f5d46;border-radius:4px;font-size:13px;font-weight:700;color:#ffffff">Trail</td></tr>
+              <tr><td style="padding:10px 2px 0;font-size:14px;font-weight:700">Veste Ridge Shell</td></tr>
+              <tr><td style="padding:2px 2px 0;font-size:13px;color:#5b6676">Imperméable, 210 g, se range dans sa poche.</td></tr>
+              <tr><td style="padding:8px 2px 0;font-size:14px;font-weight:700;color:#ff5a1f">129 €</td></tr>
+            </table>
+          </td>
+          <td width="33%" valign="top" style="padding:0 6px">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+              <tr><td height="110" align="center" valign="middle" style="background:#1f4fd1;border-radius:4px;font-size:13px;font-weight:700;color:#ffffff">Route</td></tr>
+              <tr><td style="padding:10px 2px 0;font-size:14px;font-weight:700">Chaussure Tempo 3</td></tr>
+              <tr><td style="padding:2px 2px 0;font-size:13px;color:#5b6676">Amorti réactif pour les sorties rapides.</td></tr>
+              <tr><td style="padding:8px 2px 0;font-size:14px;font-weight:700;color:#ff5a1f">149 €</td></tr>
+            </table>
+          </td>
+          <td width="33%" valign="top" style="padding:0 6px">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+              <tr><td height="110" align="center" valign="middle" style="background:#ff5a1f;border-radius:4px;font-size:13px;font-weight:700;color:#ffffff">Nutrition</td></tr>
+              <tr><td style="padding:10px 2px 0;font-size:14px;font-weight:700">Gel Endurance x12</td></tr>
+              <tr><td style="padding:2px 2px 0;font-size:13px;color:#5b6676">Glucides 2:1, goût agrumes.</td></tr>
+              <tr><td style="padding:8px 2px 0;font-size:14px;font-weight:700;color:#ff5a1f">24 €</td></tr>
+            </table>
+          </td>
+        </tr></table><div style="height:18px"></div><table role="presentation" cellpadding="0" cellspacing="0"><tr>
+          <td style="background:#ff5a1f;border-radius:4px"><a href="https://pacewell.simondelrue.fr" style="display:inline-block;padding:13px 22px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none">Voir la sélection d'hiver</a></td>
+        </tr></table></td></tr>
+      <tr><td style="padding:18px 28px 4px"><div style="border-top:1px solid #dde1e6"></div></td></tr>
+      <tr><td style="padding:18px 28px 28px"><p style="margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#ff5a1f">La course du mois</p><p style="margin:0 0 14px;font-size:16px;line-height:1.6;"><strong>La Pacewell de Noël, 20 décembre.</strong> 12, 24 ou 42 km sur les sentiers des Flandres, entre coureurs de la communauté. Ambiance de fin d'année et vin chaud à l'arrivée.</p><table role="presentation" cellpadding="0" cellspacing="0"><tr>
+          <td style="background:#10213a;border-radius:4px"><a href="https://pacewell.simondelrue.fr" style="display:inline-block;padding:13px 22px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none">Découvrir la course</a></td>
+        </tr></table></td></tr>
+      <tr><td style="padding:22px 28px;background:#f4f6f8;font-size:12px;line-height:1.6;color:#5b6676">
+        Tu reçois cet email parce que tu t'es inscrit{% if person.first_name %}, {{ person.first_name }}{% endif %}, sur pacewell.simondelrue.fr.<br>
+        Pacewell est une marque fictive : cet email fait partie d'une démonstration de Simon Delrue, développeur web &amp; IA.<br>
+        <a href="{% unsubscribe_link %}" style="color:#5b6676">Se désinscrire</a> · <a href="{% manage_preferences_link %}" style="color:#5b6676">Gérer mes préférences</a>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body></html>
