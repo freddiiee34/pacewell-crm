@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audit Klaviyo · Simon Delrue</title>
+<meta name="robots" content="noindex">
+<style>
+  :root {
+    --fond: #0b0d12; --carte: #12151c; --filet: #222733; --texte: #e9ecf2; --doux: #8b93a5;
+    --bleu: #2f6bff; --bleu-clair: #8fb0ff; --rouge: #ff5d5d; --orange: #ffad42; --vert: #3fcf8e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fond); color: var(--texte);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased; line-height: 1.5; }
+  main { max-width: 760px; margin: 0 auto; padding: 72px 20px 96px; }
+  header { text-align: center; }
+  .sur-titre { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--bleu-clair); }
+  h1 { font-size: 40px; line-height: 1.1; letter-spacing: -.02em; margin: 14px 0 12px; }
+  .intro { color: var(--doux); max-width: 540px; margin: 0 auto 32px; }
+  button { background: var(--bleu); color: #fff; border: 0; border-radius: 10px; padding: 14px 26px;
+    font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .55; cursor: wait; }
+  .etat { color: var(--doux); font-size: 14px; margin-top: 14px; min-height: 21px; }
+  section { margin-top: 48px; }
+  h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--doux); font-weight: 600; margin: 0 0 14px; text-align: center; }
+  .carte { background: var(--carte); border: 1px solid var(--filet); border-radius: 14px; padding: 22px 24px; }
+  .score { text-align: center; }
+  .score .valeur { font-size: 64px; font-weight: 700; letter-spacing: -.03em; }
+  .score .valeur small { font-size: 22px; color: var(--doux); font-weight: 500; }
+  .barre { height: 10px; background: #1c212c; border-radius: 99px; overflow: hidden; margin: 12px auto 0; max-width: 420px; }
+  .barre span { display: block; height: 100%; border-radius: 99px; background: var(--bleu); width: 0; transition: width 1s ease; }
+  .chiffres { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 28px; margin-top: 20px; color: var(--doux); font-size: 14px; }
+  .chiffres b { color: var(--texte); font-weight: 600; }
+  .synthese { font-size: 17px; }
+  ol.priorites { list-style: none; padding: 0; margin: 0; counter-reset: p; }
+  ol.priorites li { counter-increment: p; padding: 18px 0 18px 44px; position: relative; border-top: 1px solid var(--filet); }
+  ol.priorites li:first-child { border-top: 0; padding-top: 4px; }
+  ol.priorites li::before { content: counter(p); position: absolute; left: 0; top: 16px; width: 28px; height: 28px;
+    border-radius: 99px; background: rgba(47,107,255,.15); color: var(--bleu-clair); font-weight: 700; font-size: 14px;
+    display: grid; place-items: center; }
+  ol.priorites li:first-child::before { top: 2px; }
+  .titre { font-weight: 600; font-size: 16px; }
+  .meta { font-size: 12px; color: var(--doux); margin-left: 8px; }
+  .detail { color: var(--doux); font-size: 14px; margin-top: 4px; }
+  .rapide { margin-top: 16px; padding: 14px 16px; border-radius: 10px; background: rgba(47,107,255,.1); font-size: 14px; }
+  .rapide b { color: var(--bleu-clair); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td, th { padding: 10px 6px; border-top: 1px solid var(--filet); text-align: left; }
+  tbody tr:first-child td { border-top: 0; }
+  th { color: var(--doux); font-weight: 500; font-size: 12px; border-top: 0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pastille { display: inline-block; width: 8px; height: 8px; border-radius: 99px; margin-right: 8px; vertical-align: 1px; }
+  .ok { background: var(--vert); } .moyen { background: var(--orange); } .ko { background: var(--rouge); } .info { background: var(--bleu); }
+  .constat { padding: 12px 0; border-top: 1px solid var(--filet); }
+  .constat:first-child { border-top: 0; padding-top: 0; }
+  footer { margin-top: 40px; text-align: center; color: var(--doux); font-size: 13px; }
+  .cache { display: none; }
+  @media (max-width: 560px) { h1 { font-size: 30px; } .score .valeur { font-size: 52px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="sur-titre">Outil · Simon Delrue</div>
+    <h1>Audit de compte Klaviyo</h1>
+    <p class="intro">En une minute : les flows essentiels présents ou manquants, les performances des 90 derniers jours et un plan d'action rédigé par l'IA. L'audit lit uniquement la configuration et des chiffres agrégés, jamais les profils.</p>
+    <button id="lancer">Lancer l'audit du compte de démo</button>
+    <div class="etat" id="etat"></div>
+  </header>
+
+  <div id="rapport" class="cache">
+    <section>
+      <div class="carte score">
+        <div id="compte" class="detail"></div>
+        <div class="valeur"><span id="score">0</span><small>/100</small></div>
+        <div class="barre"><span id="jauge"></span></div>
+        <div class="chiffres" id="chiffres"></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Plan d'action</h2>
+      <div class="carte">
+        <p class="synthese" id="synthese"></p>
+        <ol class="priorites" id="priorites"></ol>
+        <div class="rapide" id="rapide"></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Flows essentiels</h2>
+      <div class="carte"><table><tbody id="essentiels"></tbody></table></div>
+    </section>
+
+    <section>
+      <h2>Constats</h2>
+      <div class="carte" id="constats"></div>
+    </section>
+
+    <section>
+      <h2>Flows du compte</h2>
+      <div class="carte">
+        <table>
+          <thead><tr><th>Flow</th><th>Statut</th><th class="num">Envois</th><th class="num">Ouv.</th><th class="num">Clics</th></tr></thead>
+          <tbody id="flows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer id="pied"></footer>
+  </div>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const e = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const STATUTS = { live: 'En ligne', draft: 'Brouillon', manual: 'Manuel' };
+  const pct = (v) => (v === null || v === undefined ? '—' : `${v} %`);
+
+  async function lancer() {
+    const bouton = $('lancer');
+    bouton.disabled = true;
+    $('etat').textContent = 'Lecture du compte Klaviyo et analyse en cours…';
+    try {
+      const rep = await fetch(location.pathname, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+      if (!rep.ok) throw new Error(`HTTP ${rep.status}`);
+      afficher(await rep.json());
+      $('etat').textContent = '';
+    } catch (err) {
+      $('etat').textContent = `L'audit n'a pas abouti (${err.message}). Réessayer dans un instant.`;
+    } finally {
+      bouton.disabled = false;
+      bouton.textContent = 'Relancer l\'audit';
+    }
+  }
+
+  function afficher(a) {
+    $('rapport').classList.remove('cache');
+    $('compte').textContent = [a.compte.nom, a.compte.secteur].filter(Boolean).join(' · ');
+    $('score').textContent = a.score;
+    $('jauge').style.background = a.score >= 70 ? 'var(--vert)' : a.score >= 40 ? 'var(--bleu)' : 'var(--rouge)';
+    requestAnimationFrame(() => { $('jauge').style.width = `${a.score}%`; });
+    const c = a.chiffres;
+    $('chiffres').innerHTML = [
+      [c.flows_actifs + '/' + c.flows, 'flows en ligne'], [c.listes, 'listes'], [c.segments_sur_mesure + '/' + c.segments, 'segments sur mesure'],
+      [c.modeles, c.modeles > 1 ? 'modèles' : 'modèle'], [a.ecommerce ? 'oui' : 'non', 'boutique connectée'],
+    ].map(([v, l]) => `<span><b>${e(v)}</b> ${e(l)}</span>`).join('');
+
+    $('synthese').textContent = a.ia.synthese;
+    $('priorites').innerHTML = a.ia.priorites.map((p) => `<li>
+      <div class="titre">${e(p.titre)}<span class="meta">impact ${e(p.impact)} · effort ${e(p.effort)}</span></div>
+      <div class="detail">${e(p.pourquoi)}</div><div class="detail">${e(p.comment)}</div></li>`).join('');
+    $('rapide').innerHTML = `<b>Victoire rapide</b> · ${e(a.ia.victoire_rapide)}`;
+
+    $('essentiels').innerHTML = a.essentiels.map((x) => {
+      const cls = x.actif ? 'ok' : x.present ? 'moyen' : 'ko';
+      const etat = x.actif ? `En ligne · ${e(x.flow)}` : x.present ? `Pas en ligne · ${e(x.flow)}` : 'Manquant';
+      return `<tr><td><span class="pastille ${cls}"></span>${e(x.nom)}</td><td class="num">${etat}</td></tr>`;
+    }).join('');
+
+    $('constats').innerHTML = a.constats.length ? a.constats.map((x) => `<div class="constat">
+      <div class="titre"><span class="pastille ${x.gravite === 'haute' ? 'ko' : x.gravite === 'moyenne' ? 'moyen' : 'info'}"></span>${e(x.titre)}</div>
+      <div class="detail">${e(x.detail)}</div></div>`).join('') : '<div class="detail">Rien à signaler.</div>';
+
+    $('flows').innerHTML = a.flows.length ? a.flows.map((f) => `<tr><td>${e(f.nom)}</td><td>${e(STATUTS[f.statut] || f.statut)}</td>
+      <td class="num">${e(f.destinataires)}</td><td class="num">${pct(f.taux_ouverture)}</td><td class="num">${pct(f.taux_clic)}</td></tr>`).join('')
+      : '<tr><td colspan="5" class="detail">Aucun flow.</td></tr>';
+
+    const source = a.source === 'ia' ? 'plan rédigé par Claude' : `plan issu des règles (IA indisponible : ${a.motif})`;
+    $('pied').textContent = `Audit généré en ${(a.duree_ms / 1000).toFixed(1)} s · ${source} · coût IA ${a.cout_usd.toFixed(4)} $ · ${a.statistiques_disponibles ? 'statistiques sur 90 jours' : 'pas encore de statistiques d\'envoi'}`;
+  }
+
+  $('lancer').addEventListener('click', lancer);
+</script>
+</body>
+</html>
