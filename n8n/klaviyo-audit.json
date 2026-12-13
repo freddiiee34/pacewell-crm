@@ -1,0 +1,718 @@
+{
+  "name": "Klaviyo · Audit de compte",
+  "nodes": [
+    {
+      "id": "540b0d4f-a5a3-5923-b796-c1b1af70ee03",
+      "name": "Ouvrir la page",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "audit-klaviyo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "3b35e8b9-2781-5527-b836-cb2323a74308"
+    },
+    {
+      "id": "fd5a400d-5875-56c6-ac0c-62cb2f82d6d8",
+      "name": "Page de l'audit",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<!doctype html>\n<html lang=\"fr\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>Audit Klaviyo · Simon Delrue</title>\n<meta name=\"robots\" content=\"noindex\">\n<style>\n  :root {\n    --fond: #0b0d12; --carte: #12151c; --filet: #222733; --texte: #e9ecf2; --doux: #8b93a5;\n    --bleu: #2f6bff; --bleu-clair: #8fb0ff; --rouge: #ff5d5d; --orange: #ffad42; --vert: #3fcf8e;\n  }\n  * { box-sizing: border-box; }\n  body { margin: 0; background: var(--fond); color: var(--texte);\n    font-family: -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, sans-serif;\n    -webkit-font-smoothing: antialiased; line-height: 1.5; }\n  main { max-width: 760px; margin: 0 auto; padding: 72px 20px 96px; }\n  header { text-align: center; }\n  .sur-titre { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--bleu-clair); }\n  h1 { font-size: 40px; line-height: 1.1; letter-spacing: -.02em; margin: 14px 0 12px; }\n  .intro { color: var(--doux); max-width: 540px; margin: 0 auto 32px; }\n  button { background: var(--bleu); color: #fff; border: 0; border-radius: 10px; padding: 14px 26px;\n    font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }\n  button:disabled { opacity: .55; cursor: wait; }\n  .etat { color: var(--doux); font-size: 14px; margin-top: 14px; min-height: 21px; }\n  section { margin-top: 48px; }\n  h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--doux); font-weight: 600; margin: 0 0 14px; text-align: center; }\n  .carte { background: var(--carte); border: 1px solid var(--filet); border-radius: 14px; padding: 22px 24px; }\n  .score { text-align: center; }\n  .score .valeur { font-size: 64px; font-weight: 700; letter-spacing: -.03em; }\n  .score .valeur small { font-size: 22px; color: var(--doux); font-weight: 500; }\n  .barre { height: 10px; background: #1c212c; border-radius: 99px; overflow: hidden; margin: 12px auto 0; max-width: 420px; }\n  .barre span { display: block; height: 100%; border-radius: 99px; background: var(--bleu); width: 0; transition: width 1s ease; }\n  .chiffres { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 28px; margin-top: 20px; color: var(--doux); font-size: 14px; }\n  .chiffres b { color: var(--texte); font-weight: 600; }\n  .synthese { font-size: 17px; }\n  ol.priorites { list-style: none; padding: 0; margin: 0; counter-reset: p; }\n  ol.priorites li { counter-increment: p; padding: 18px 0 18px 44px; position: relative; border-top: 1px solid var(--filet); }\n  ol.priorites li:first-child { border-top: 0; padding-top: 4px; }\n  ol.priorites li::before { content: counter(p); position: absolute; left: 0; top: 16px; width: 28px; height: 28px;\n    border-radius: 99px; background: rgba(47,107,255,.15); color: var(--bleu-clair); font-weight: 700; font-size: 14px;\n    display: grid; place-items: center; }\n  ol.priorites li:first-child::before { top: 2px; }\n  .titre { font-weight: 600; font-size: 16px; }\n  .meta { font-size: 12px; color: var(--doux); margin-left: 8px; }\n  .detail { color: var(--doux); font-size: 14px; margin-top: 4px; }\n  .rapide { margin-top: 16px; padding: 14px 16px; border-radius: 10px; background: rgba(47,107,255,.1); font-size: 14px; }\n  .rapide b { color: var(--bleu-clair); }\n  table { width: 100%; border-collapse: collapse; font-size: 14px; }\n  td, th { padding: 10px 6px; border-top: 1px solid var(--filet); text-align: left; }\n  tbody tr:first-child td { border-top: 0; }\n  th { color: var(--doux); font-weight: 500; font-size: 12px; border-top: 0; }\n  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }\n  .pastille { display: inline-block; width: 8px; height: 8px; border-radius: 99px; margin-right: 8px; vertical-align: 1px; }\n  .ok { background: var(--vert); } .moyen { background: var(--orange); } .ko { background: var(--rouge); } .info { background: var(--bleu); }\n  .constat { padding: 12px 0; border-top: 1px solid var(--filet); }\n  .constat:first-child { border-top: 0; padding-top: 0; }\n  footer { margin-top: 40px; text-align: center; color: var(--doux); font-size: 13px; }\n  .cache { display: none; }\n  @media (max-width: 560px) { h1 { font-size: 30px; } .score .valeur { font-size: 52px; } }\n</style>\n</head>\n<body>\n<main>\n  <header>\n    <div class=\"sur-titre\">Outil · Simon Delrue</div>\n    <h1>Audit de compte Klaviyo</h1>\n    <p class=\"intro\">En une minute : les flows essentiels présents ou manquants, les performances des 90 derniers jours et un plan d'action rédigé par l'IA. L'audit lit uniquement la configuration et des chiffres agrégés, jamais les profils.</p>\n    <button id=\"lancer\">Lancer l'audit du compte de démo</button>\n    <div class=\"etat\" id=\"etat\"></div>\n  </header>\n\n  <div id=\"rapport\" class=\"cache\">\n    <section>\n      <div class=\"carte score\">\n        <div id=\"compte\" class=\"detail\"></div>\n        <div class=\"valeur\"><span id=\"score\">0</span><small>/100</small></div>\n        <div class=\"barre\"><span id=\"jauge\"></span></div>\n        <div class=\"chiffres\" id=\"chiffres\"></div>\n      </div>\n    </section>\n\n    <section>\n      <h2>Plan d'action</h2>\n      <div class=\"carte\">\n        <p class=\"synthese\" id=\"synthese\"></p>\n        <ol class=\"priorites\" id=\"priorites\"></ol>\n        <div class=\"rapide\" id=\"rapide\"></div>\n      </div>\n    </section>\n\n    <section>\n      <h2>Flows essentiels</h2>\n      <div class=\"carte\"><table><tbody id=\"essentiels\"></tbody></table></div>\n    </section>\n\n    <section>\n      <h2>Constats</h2>\n      <div class=\"carte\" id=\"constats\"></div>\n    </section>\n\n    <section>\n      <h2>Flows du compte</h2>\n      <div class=\"carte\">\n        <table>\n          <thead><tr><th>Flow</th><th>Statut</th><th class=\"num\">Envois</th><th class=\"num\">Ouv.</th><th class=\"num\">Clics</th></tr></thead>\n          <tbody id=\"flows\"></tbody>\n        </table>\n      </div>\n    </section>\n\n    <footer id=\"pied\"></footer>\n  </div>\n</main>\n<script>\n  const $ = (id) => document.getElementById(id);\n  const e = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\n  const STATUTS = { live: 'En ligne', draft: 'Brouillon', manual: 'Manuel' };\n  const pct = (v) => (v === null || v === undefined ? '—' : `${v} %`);\n\n  async function lancer() {\n    const bouton = $('lancer');\n    bouton.disabled = true;\n    $('etat').textContent = 'Lecture du compte Klaviyo et analyse en cours…';\n    try {\n      const rep = await fetch(location.pathname, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });\n      if (!rep.ok) throw new Error(`HTTP ${rep.status}`);\n      afficher(await rep.json());\n      $('etat').textContent = '';\n    } catch (err) {\n      $('etat').textContent = `L'audit n'a pas abouti (${err.message}). Réessayer dans un instant.`;\n    } finally {\n      bouton.disabled = false;\n      bouton.textContent = 'Relancer l\\'audit';\n    }\n  }\n\n  function afficher(a) {\n    $('rapport').classList.remove('cache');\n    $('compte').textContent = [a.compte.nom, a.compte.secteur].filter(Boolean).join(' · ');\n    $('score').textContent = a.score;\n    $('jauge').style.background = a.score >= 70 ? 'var(--vert)' : a.score >= 40 ? 'var(--bleu)' : 'var(--rouge)';\n    requestAnimationFrame(() => { $('jauge').style.width = `${a.score}%`; });\n    const c = a.chiffres;\n    $('chiffres').innerHTML = [\n      [c.flows_actifs + '/' + c.flows, 'flows en ligne'], [c.listes, 'listes'], [c.segments_sur_mesure + '/' + c.segments, 'segments sur mesure'],\n      [c.modeles, c.modeles > 1 ? 'modèles' : 'modèle'], [a.ecommerce ? 'oui' : 'non', 'boutique connectée'],\n    ].map(([v, l]) => `<span><b>${e(v)}</b> ${e(l)}</span>`).join('');\n\n    $('synthese').textContent = a.ia.synthese;\n    $('priorites').innerHTML = a.ia.priorites.map((p) => `<li>\n      <div class=\"titre\">${e(p.titre)}<span class=\"meta\">impact ${e(p.impact)} · effort ${e(p.effort)}</span></div>\n      <div class=\"detail\">${e(p.pourquoi)}</div><div class=\"detail\">${e(p.comment)}</div></li>`).join('');\n    $('rapide').innerHTML = `<b>Victoire rapide</b> · ${e(a.ia.victoire_rapide)}`;\n\n    $('essentiels').innerHTML = a.essentiels.map((x) => {\n      const cls = x.actif ? 'ok' : x.present ? 'moyen' : 'ko';\n      const etat = x.actif ? `En ligne · ${e(x.flow)}` : x.present ? `Pas en ligne · ${e(x.flow)}` : 'Manquant';\n      return `<tr><td><span class=\"pastille ${cls}\"></span>${e(x.nom)}</td><td class=\"num\">${etat}</td></tr>`;\n    }).join('');\n\n    $('constats').innerHTML = a.constats.length ? a.constats.map((x) => `<div class=\"constat\">\n      <div class=\"titre\"><span class=\"pastille ${x.gravite === 'haute' ? 'ko' : x.gravite === 'moyenne' ? 'moyen' : 'info'}\"></span>${e(x.titre)}</div>\n      <div class=\"detail\">${e(x.detail)}</div></div>`).join('') : '<div class=\"detail\">Rien à signaler.</div>';\n\n    $('flows').innerHTML = a.flows.length ? a.flows.map((f) => `<tr><td>${e(f.nom)}</td><td>${e(STATUTS[f.statut] || f.statut)}</td>\n      <td class=\"num\">${e(f.destinataires)}</td><td class=\"num\">${pct(f.taux_ouverture)}</td><td class=\"num\">${pct(f.taux_clic)}</td></tr>`).join('')\n      : '<tr><td colspan=\"5\" class=\"detail\">Aucun flow.</td></tr>';\n\n    const source = a.source === 'ia' ? 'plan rédigé par Claude' : `plan issu des règles (IA indisponible : ${a.motif})`;\n    $('pied').textContent = `Audit généré en ${(a.duree_ms / 1000).toFixed(1)} s · ${source} · coût IA ${a.cout_usd.toFixed(4)} $ · ${a.statistiques_disponibles ? 'statistiques sur 90 jours' : 'pas encore de statistiques d\\'envoi'}`;\n  }\n\n  $('lancer').addEventListener('click', lancer);\n</script>\n</body>\n</html>\n",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              },
+              {
+                "name": "X-Robots-Tag",
+                "value": "noindex"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "ae24bcab-652a-5d9b-b8b7-73cf7143ffaa",
+      "name": "Lancer l'audit",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "audit-klaviyo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "d082a8e6-30a6-58f9-9b99-f04ad1da0bb1"
+    },
+    {
+      "id": "1b82efcf-77e5-5515-bbc7-0f106faedcb2",
+      "name": "Configuration",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Configuration de l'auditeur de compte Klaviyo.\nconst config = {\n  modele: 'claude-haiku-5-5',\n  // Tarifs Claude Haiku 5.5 (USD par million de tokens) : à revérifier de temps en temps.\n  prixEntreeParMillion: 0.10,\n  prixSortieParMillion: 0.50,\n  urlKlaviyo: 'https://a.klaviyo.com/api',\n  revision: '2026-10-15',\n  urlClaude: 'https://api.anthropic.com/v1',\n  periode: 'last_90_days',\n};\nreturn { config, debut: Date.now() };\n"
+      }
+    },
+    {
+      "id": "38cd8dea-c165-5c3f-a820-9913c4e16d3e",
+      "name": "Klaviyo : compte",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Configuration').first().json.config.urlKlaviyo }}/accounts",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "revision",
+              "value": "={{ $('Configuration').first().json.config.revision }}"
+            },
+            {
+              "name": "accept",
+              "value": "application/vnd.api+json"
+            },
+            {
+              "name": "content-type",
+              "value": "application/vnd.api+json"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Klaviyo API"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "fdca5208-c7f9-5cfe-aede-fb22a5a8511a",
+      "name": "Klaviyo : flows",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Configuration').first().json.config.urlKlaviyo }}/flows?page%5Bsize%5D=50",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "revision",
+              "value": "={{ $('Configuration').first().json.config.revision }}"
+            },
+            {
+              "name": "accept",
+              "value": "application/vnd.api+json"
+            },
+            {
+              "name": "content-type",
+              "value": "application/vnd.api+json"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Klaviyo API"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "c325812b-28d6-5f66-ac51-74c75ab111d1",
+      "name": "Klaviyo : listes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Configuration').first().json.config.urlKlaviyo }}/lists",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "revision",
+              "value": "={{ $('Configuration').first().json.config.revision }}"
+            },
+            {
+              "name": "accept",
+              "value": "application/vnd.api+json"
+            },
+            {
+              "name": "content-type",
+              "value": "application/vnd.api+json"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Klaviyo API"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "09477dca-67db-58b0-a1dd-2cd7e66f2a3c",
+      "name": "Klaviyo : segments",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1100,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Configuration').first().json.config.urlKlaviyo }}/segments",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "revision",
+              "value": "={{ $('Configuration').first().json.config.revision }}"
+            },
+            {
+              "name": "accept",
+              "value": "application/vnd.api+json"
+            },
+            {
+              "name": "content-type",
+              "value": "application/vnd.api+json"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Klaviyo API"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "3f58b961-7225-5cc8-b03b-6e8e6fd86606",
+      "name": "Klaviyo : métriques",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1320,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Configuration').first().json.config.urlKlaviyo }}/metrics",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "revision",
+              "value": "={{ $('Configuration').first().json.config.revision }}"
+            },
+            {
+              "name": "accept",
+              "value": "application/vnd.api+json"
+            },
+            {
+              "name": "content-type",
+              "value": "application/vnd.api+json"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Klaviyo API"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "ffc76e1d-3a27-5a98-b086-49d31d0438ba",
+      "name": "Klaviyo : modèles",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1540,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Configuration').first().json.config.urlKlaviyo }}/templates",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "revision",
+              "value": "={{ $('Configuration').first().json.config.revision }}"
+            },
+            {
+              "name": "accept",
+              "value": "application/vnd.api+json"
+            },
+            {
+              "name": "content-type",
+              "value": "application/vnd.api+json"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Klaviyo API"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "0327e1e8-2be5-56d1-a0f6-f6a19810ad36",
+      "name": "Préparer les statistiques",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Prépare la demande de statistiques des flows (POST /api/flow-values-reports).\n// Klaviyo exige une métrique de conversion : « Placed Order » si la boutique est branchée,\n// sinon la première métrique du compte (les taux d'ouverture et de clic restent justes).\nconst { config } = $('Configuration').first().json;\nconst metriques = ($('Klaviyo : métriques').first().json.data) || [];\nconst commande = metriques.find((m) => m.attributes?.name === 'Placed Order');\nconst conversion = (commande || metriques[0] || {}).id || '';\nreturn {\n  conversion,\n  rapport: {\n    data: {\n      type: 'flow-values-report',\n      attributes: {\n        statistics: ['recipients', 'open_rate', 'click_rate', 'unsubscribe_rate', 'bounce_rate', 'conversion_rate'],\n        timeframe: { key: config.periode },\n        conversion_metric_id: conversion,\n      },\n    },\n  },\n};\n"
+      }
+    },
+    {
+      "id": "8357eb20-e21e-538e-aee5-0df8c97b0f37",
+      "name": "Klaviyo : statistiques des flows",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1980,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuration').first().json.config.urlKlaviyo }}/flow-values-reports",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "revision",
+              "value": "={{ $('Configuration').first().json.config.revision }}"
+            },
+            {
+              "name": "accept",
+              "value": "application/vnd.api+json"
+            },
+            {
+              "name": "content-type",
+              "value": "application/vnd.api+json"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.rapport) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Klaviyo API"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "52f16a17-c23a-55f9-9c09-417b26201bee",
+      "name": "Analyser le compte",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Analyse du compte Klaviyo par des règles fixes, avant l'IA.\n// Entrées : les réponses brutes des appels API (compte, flows, listes, segments, métriques,\n// modèles, statistiques des flows). Aucune donnée de profil n'est lue : l'audit porte\n// uniquement sur la configuration et les performances agrégées.\nconst lire = (noeud) => {\n  try { return $(noeud).first().json || {}; } catch (err) { return {}; }\n};\nconst donnees = (noeud) => (Array.isArray(lire(noeud).data) ? lire(noeud).data : []);\n\nconst compte = (donnees('Klaviyo : compte')[0] || {}).attributes || {};\nconst flows = donnees('Klaviyo : flows').filter((f) => !f.attributes?.archived);\nconst listes = donnees('Klaviyo : listes');\nconst segments = donnees('Klaviyo : segments');\nconst metriques = donnees('Klaviyo : métriques');\nconst modeles = donnees('Klaviyo : modèles');\nconst rapport = lire('Klaviyo : statistiques des flows');\nconst lignes = rapport?.data?.attributes?.results || [];\n\n// Statistiques agrégées par flow (toutes les étapes et tous les canaux additionnés).\nconst perf = {};\nfor (const l of lignes) {\n  const id = l.groupings?.flow_id;\n  const s = l.statistics || {};\n  if (!id) continue;\n  const p = (perf[id] = perf[id] || { destinataires: 0, ouvertures: 0, clics: 0, desinscriptions: 0 });\n  const n = Number(s.recipients) || 0;\n  p.destinataires += n;\n  p.ouvertures += n * (Number(s.open_rate) || 0);\n  p.clics += n * (Number(s.click_rate) || 0);\n  p.desinscriptions += n * (Number(s.unsubscribe_rate) || 0);\n}\nconst taux = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : null);\n\nconst nomsMetriques = metriques.map((m) => m.attributes?.name || '');\nconst integrations = [...new Set(metriques.map((m) => m.attributes?.integration?.name).filter(Boolean))];\nconst ecommerce = integrations.some((n) => /shopify|woocommerce|prestashop|magento|bigcommerce|salesforce commerce/i.test(n))\n  || nomsMetriques.includes('Placed Order');\n\nconst detailFlows = flows.map((f) => {\n  const a = f.attributes || {};\n  const p = perf[f.id];\n  return {\n    id: f.id,\n    nom: a.name || 'Sans nom',\n    statut: a.status || 'inconnu',\n    declencheur: a.trigger_type || 'inconnu',\n    destinataires: p ? Math.round(p.destinataires) : 0,\n    taux_ouverture: p ? taux(p.ouvertures, p.destinataires) : null,\n    taux_clic: p ? taux(p.clics, p.destinataires) : null,\n    taux_desinscription: p ? taux(p.desinscriptions, p.destinataires) : null,\n  };\n});\nconst actif = (f) => f.statut === 'live';\n\n// Les flows qu'une marque e-commerce doit avoir, repérés par leur nom ou leur déclencheur.\nconst ESSENTIELS = [\n  { cle: 'bienvenue', nom: 'Bienvenue', poids: 15, motif: /bienvenue|welcome|onboarding|signup|inscri/i, declencheur: 'Added to List',\n    pourquoi: 'Le premier email reçu est le plus ouvert de tout le cycle de vie : c\\'est là que se joue la première commande.' },\n  { cle: 'panier', nom: 'Panier abandonné', poids: 15, motif: /panier|cart|checkout|commande abandonn/i, ecommerce: true,\n    pourquoi: 'C\\'est en général le flow qui rapporte le plus par destinataire.' },\n  { cle: 'apres_achat', nom: 'Après-achat', poids: 12, motif: /apr[eè]s.?achat|post.?purchase|merci|thank|commande pass/i, ecommerce: true,\n    pourquoi: 'Le deuxième achat est le plus dur à obtenir : ce flow prépare la fidélité.' },\n  { cle: 'navigation', nom: 'Navigation abandonnée', poids: 8, motif: /navigation|browse|viewed|consult/i, ecommerce: true,\n    pourquoi: 'Il touche les visiteurs intéressés avant même l\\'ajout au panier.' },\n  { cle: 'reactivation', nom: 'Réactivation (winback)', poids: 8, motif: /r[ée]activ|win.?back|relance|inactif|reviens/i,\n    pourquoi: 'Récupérer un ancien client coûte bien moins cher qu\\'en acquérir un nouveau.' },\n  { cle: 'sunset', nom: 'Nettoyage des inactifs (sunset)', poids: 5, motif: /sunset|nettoyage|d[ée]sengag|purge/i,\n    pourquoi: 'Retirer les inactifs protège la délivrabilité de tous les autres envois.' },\n];\nconst essentiels = ESSENTIELS.map((e) => {\n  const trouve = detailFlows.find((f) => e.motif.test(f.nom)\n    || (e.declencheur && f.declencheur === e.declencheur && e.cle === 'bienvenue'));\n  return { cle: e.cle, nom: e.nom, pourquoi: e.pourquoi, poids: e.poids,\n    present: Boolean(trouve), actif: Boolean(trouve && actif(trouve)), flow: trouve?.nom || null,\n    bloque_par_ecommerce: Boolean(e.ecommerce && !ecommerce) };\n});\n\n// Constats, du plus grave au moins grave.\nconst constats = [];\nconst ajouter = (gravite, titre, detail) => constats.push({ gravite, titre, detail });\nfor (const e of essentiels) {\n  if (!e.present) ajouter(e.poids >= 12 ? 'haute' : 'moyenne', `Flow manquant : ${e.nom}`,\n    e.bloque_par_ecommerce ? `${e.pourquoi} Il faut d'abord brancher la boutique pour recevoir les événements de commande.` : e.pourquoi);\n  else if (!e.actif) ajouter('moyenne', `Flow « ${e.flow} » pas en ligne`, `Le flow ${e.nom.toLowerCase()} existe mais n'est pas actif : il n'envoie rien.`);\n}\nif (!ecommerce) ajouter('haute', 'Aucune boutique connectée', 'Sans les événements Shopify (commandes, paniers, produits vus), les flows les plus rentables sont impossibles.');\nconst brouillons = detailFlows.filter((f) => f.statut === 'draft');\nif (brouillons.length) ajouter('basse', `${brouillons.length} flow(s) en brouillon`, `À finir ou à archiver : ${brouillons.map((f) => f.nom).join(', ')}.`);\nfor (const f of detailFlows) {\n  if (f.destinataires < 100) continue;\n  if (f.taux_ouverture !== null && f.taux_ouverture < 25) ajouter('moyenne', `Ouvertures faibles sur « ${f.nom} »`, `${f.taux_ouverture} % d'ouverture : revoir l'objet, l'expéditeur et le moment d'envoi.`);\n  if (f.taux_clic !== null && f.taux_clic < 1) ajouter('moyenne', `Clics faibles sur « ${f.nom} »`, `${f.taux_clic} % de clics : revoir l'offre et l'appel à l'action.`);\n  if (f.taux_desinscription !== null && f.taux_desinscription > 0.5) ajouter('haute', `Désinscriptions élevées sur « ${f.nom} »`, `${f.taux_desinscription} % : pression trop forte ou contenu mal ciblé.`);\n}\nconst segmentsPerso = segments.filter((s) => !/^engaged \\(|^new subscribers$/i.test(s.attributes?.name || ''));\nif (!segmentsPerso.length) ajouter('basse', 'Aucun segment sur mesure', 'Seuls les segments créés par défaut existent : pas encore de ciblage propre à la marque.');\n\n// Score sur 100 : chaque manque retire des points, plafonné à zéro.\nlet score = 100;\nfor (const e of essentiels) if (!e.present) score -= e.poids; else if (!e.actif) score -= Math.ceil(e.poids / 2);\nif (!ecommerce) score -= 10;\nscore -= Math.min(10, brouillons.length * 5);\nscore -= constats.filter((c) => /faibles|élevées/.test(c.titre)).length * 5;\nscore = Math.max(0, Math.min(100, score));\nconst ordre = { haute: 0, moyenne: 1, basse: 2 };\nconstats.sort((a, b) => ordre[a.gravite] - ordre[b.gravite]);\n\nreturn {\n  audit: {\n    compte: {\n      nom: compte.contact_information?.organization_name || 'Compte Klaviyo',\n      secteur: compte.industry || null,\n      devise: compte.preferred_currency || null,\n      fuseau: compte.timezone || null,\n    },\n    score,\n    ecommerce,\n    integrations,\n    chiffres: {\n      flows: detailFlows.length,\n      flows_actifs: detailFlows.filter(actif).length,\n      listes: listes.length,\n      segments: segments.length,\n      segments_sur_mesure: segmentsPerso.length,\n      modeles: modeles.length,\n      metriques: metriques.length,\n    },\n    statistiques_disponibles: lignes.length > 0,\n    essentiels,\n    flows: detailFlows,\n    constats,\n  },\n};\n"
+      }
+    },
+    {
+      "id": "b3a92341-67ec-5ab8-a602-f2b5e06e4dab",
+      "name": "Préparer le prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Demande à Claude un plan d'action à partir de l'analyse (aucune donnée personnelle).\nconst { config } = $('Configuration').first().json;\nconst { audit } = $json;\nconst consignes = `Tu es consultant CRM senior dans une agence experte de Klaviyo et de Shopify.\nOn te donne l'audit automatique d'un compte Klaviyo (configuration et performances agrégées, aucune donnée personnelle).\nRédige en français, de façon concrète et professionnelle, sans jargon inutile ni emoji.\nAppuie-toi uniquement sur les données fournies : n'invente aucun chiffre et ne suppose rien sur le contenu des flows\n(nombre d'emails, textes, réglages) que les données ne montrent pas.\n\nRéponds UNIQUEMENT avec un objet JSON, sans texte autour :\n{\"synthese\": \"3 phrases maximum sur l'état du compte\",\n \"priorites\": [{\"titre\": \"action courte\", \"pourquoi\": \"1 phrase\", \"comment\": \"2 phrases maximum, étapes concrètes dans Klaviyo\", \"impact\": \"fort|moyen|faible\", \"effort\": \"faible|moyen|élevé\"}],\n \"victoire_rapide\": \"une action faisable en moins d'une heure\"}\nDonne exactement 3 priorités, de la plus rentable à la moins rentable.`;\nreturn {\n  requete: {\n    model: config.modele,\n    max_tokens: 1200,\n    thinking: { type: 'disabled' },\n    system: consignes,\n    messages: [{ role: 'user', content: 'Audit du compte :\\n' + JSON.stringify(audit) }],\n  },\n};\n"
+      }
+    },
+    {
+      "id": "55090724-75f2-595c-b67f-6a87e5a6ffc2",
+      "name": "Claude : plan d'action",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2640,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuration').first().json.config.urlClaude }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.requete) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 45000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Claude API"
+        }
+      }
+    },
+    {
+      "id": "126e938f-87ec-52e7-846d-4e634582f593",
+      "name": "Composer le rapport",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Vérifie la réponse de Claude et compose le rapport final.\n// Si l'IA est en panne ou répond mal, les priorités viennent des règles : l'audit sort toujours.\nconst { config, debut } = $('Configuration').first().json;\nconst { audit } = $('Analyser le compte').first().json;\nconst rep = $json || {};\nconst corps = rep.body || {};\nconst usage = corps.usage || {};\nconst cout = Math.round(((usage.input_tokens || 0) * config.prixEntreeParMillion\n  + (usage.output_tokens || 0) * config.prixSortieParMillion)) / 1e6;\n\nlet ia = null;\nlet motif = null;\nif (rep.statusCode !== 200) motif = `API ${rep.statusCode || 'injoignable'}`;\nelse {\n  const texte = (corps.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('');\n  try { ia = JSON.parse(texte.slice(texte.indexOf('{'), texte.lastIndexOf('}') + 1)); } catch (err) { motif = 'JSON illisible'; }\n}\nconst NIVEAUX = ['fort', 'moyen', 'faible', 'élevé'];\nconst court = (t, max) => typeof t === 'string' && t.trim() && t.length <= max;\nif (ia && !(court(ia.synthese, 600) && Array.isArray(ia.priorites) && ia.priorites.length === 3\n  && ia.priorites.every((p) => court(p.titre, 120) && court(p.pourquoi, 300) && court(p.comment, 400)\n    && NIVEAUX.includes(p.impact) && NIVEAUX.includes(p.effort))\n  && court(ia.victoire_rapide, 300))) {\n  ia = null;\n  motif = motif || 'format inattendu';\n}\nif (!ia) {\n  const manquants = audit.essentiels.filter((e) => !e.present).sort((a, b) => b.poids - a.poids);\n  ia = {\n    synthese: `Score de ${audit.score}/100. ${audit.chiffres.flows_actifs} flow(s) actif(s) sur ${audit.chiffres.flows}. `\n      + (manquants.length ? `${manquants.length} flow(s) essentiel(s) manquant(s).` : 'Les flows essentiels sont en place.'),\n    priorites: manquants.slice(0, 3).map((e) => ({ titre: `Créer le flow ${e.nom.toLowerCase()}`, pourquoi: e.pourquoi,\n      comment: 'Partir du modèle de flow Klaviyo correspondant, l\\'adapter à la marque, puis le passer en ligne.',\n      impact: e.poids >= 12 ? 'fort' : 'moyen', effort: 'moyen' })),\n    victoire_rapide: audit.constats[0]?.titre || 'Vérifier les flows en brouillon.',\n  };\n}\nreturn { ...audit, ia, source: motif ? 'regles' : 'ia', motif, cout_usd: cout, duree_ms: Date.now() - debut, genere_le: new Date().toISOString() };\n"
+      }
+    },
+    {
+      "id": "f7cd15a9-20ac-540e-a070-8e6c1dd78353",
+      "name": "Envoyer le rapport",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        3080,
+        300
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Ouvrir la page": {
+      "main": [
+        [
+          {
+            "node": "Page de l'audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lancer l'audit": {
+      "main": [
+        [
+          {
+            "node": "Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuration": {
+      "main": [
+        [
+          {
+            "node": "Klaviyo : compte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Klaviyo : compte": {
+      "main": [
+        [
+          {
+            "node": "Klaviyo : flows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Klaviyo : flows": {
+      "main": [
+        [
+          {
+            "node": "Klaviyo : listes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Klaviyo : listes": {
+      "main": [
+        [
+          {
+            "node": "Klaviyo : segments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Klaviyo : segments": {
+      "main": [
+        [
+          {
+            "node": "Klaviyo : métriques",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Klaviyo : métriques": {
+      "main": [
+        [
+          {
+            "node": "Klaviyo : modèles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Klaviyo : modèles": {
+      "main": [
+        [
+          {
+            "node": "Préparer les statistiques",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer les statistiques": {
+      "main": [
+        [
+          {
+            "node": "Klaviyo : statistiques des flows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Klaviyo : statistiques des flows": {
+      "main": [
+        [
+          {
+            "node": "Analyser le compte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyser le compte": {
+      "main": [
+        [
+          {
+            "node": "Préparer le prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer le prompt": {
+      "main": [
+        [
+          {
+            "node": "Claude : plan d'action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude : plan d'action": {
+      "main": [
+        [
+          {
+            "node": "Composer le rapport",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Composer le rapport": {
+      "main": [
+        [
+          {
+            "node": "Envoyer le rapport",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Paris"
+  },
+  "pinData": {},
+  "active": false
+}
