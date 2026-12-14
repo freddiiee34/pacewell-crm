@@ -2,9 +2,16 @@
 // Entrées : les réponses brutes des appels API (compte, flows, listes, segments, métriques,
 // modèles, statistiques des flows). Aucune donnée de profil n'est lue : l'audit porte
 // uniquement sur la configuration et les performances agrégées.
+// Chaque appel existe en deux versions : « Klaviyo : … » (compte de démo) et « Client : … »
+// (clé fournie). Un seul des deux chemins s'exécute : on lit celui qui a tourné.
 const lire = (noeud) => {
-  try { return $(noeud).first().json || {}; } catch (err) { return {}; }
+  for (const n of [noeud, noeud.replace('Klaviyo :', 'Client :')]) {
+    try { return $(n).first().json || {}; } catch (err) { /* nœud non exécuté dans ce chemin */ }
+  }
+  return {};
 };
+const { client } = lire('Configuration');
+const erreurCompte = lire('Klaviyo : compte').error;
 const donnees = (noeud) => (Array.isArray(lire(noeud).data) ? lire(noeud).data : []);
 
 const compte = (donnees('Klaviyo : compte')[0] || {}).attributes || {};
@@ -105,9 +112,19 @@ score = Math.max(0, Math.min(100, score));
 const ordre = { haute: 0, moyenne: 1, basse: 2 };
 constats.sort((a, b) => ordre[a.gravite] - ordre[b.gravite]);
 
+let erreur = '';
+if (erreurCompte) {
+  const code = String(erreurCompte.httpCode || erreurCompte.status || erreurCompte.message || '');
+  erreur = /401|403/.test(code)
+    ? 'Klaviyo a refusé la clé : vérifier qu\'il s\'agit d\'une clé privée active, avec au moins l\'accès en lecture.'
+    : 'Impossible de lire le compte Klaviyo pour le moment.';
+}
+
 return {
   audit: {
+    erreur,
     compte: {
+      client: client || null,
       nom: compte.contact_information?.organization_name || 'Compte Klaviyo',
       secteur: compte.industry || null,
       devise: compte.preferred_currency || null,

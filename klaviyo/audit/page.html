@@ -22,6 +22,15 @@
   button { background: var(--bleu); color: #fff; border: 0; border-radius: 10px; padding: 14px 26px;
     font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
   button:disabled { opacity: .55; cursor: wait; }
+  .formulaire { max-width: 520px; margin: 0 auto; text-align: left; }
+  .formulaire label { display: block; font-size: 13px; color: var(--doux); margin: 0 0 6px; }
+  .formulaire input { width: 100%; background: #0b0d12; border: 1px solid var(--filet); border-radius: 10px; color: var(--texte);
+    font: inherit; font-size: 15px; padding: 12px 14px; margin-bottom: 16px; outline: none; }
+  .formulaire input:focus { border-color: var(--bleu); }
+  .aide { font-size: 13px; color: var(--doux); margin: -4px 0 18px; }
+  .aide b { color: var(--texte); font-weight: 600; }
+  .boutons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  button.secondaire { background: transparent; color: var(--bleu-clair); border: 1px solid var(--filet); }
   .etat { color: var(--doux); font-size: 14px; margin-top: 14px; min-height: 21px; }
   section { margin-top: 48px; }
   h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--doux); font-weight: 600; margin: 0 0 14px; text-align: center; }
@@ -65,8 +74,20 @@
   <header>
     <div class="sur-titre">Outil · Simon Delrue</div>
     <h1>Audit de compte Klaviyo</h1>
-    <p class="intro">En une minute : les flows essentiels présents ou manquants, les performances des 90 derniers jours et un plan d'action rédigé par l'IA. L'audit lit uniquement la configuration et des chiffres agrégés, jamais les profils.</p>
-    <button id="lancer">Lancer l'audit du compte de démo</button>
+    <p class="intro">En quelques secondes : les flows essentiels présents ou manquants, les performances des 90 derniers jours et un plan d'action rédigé par l'IA. L'audit lit uniquement la configuration et des chiffres agrégés, jamais les profils.</p>
+    <form id="formulaire" class="carte formulaire" autocomplete="off">
+      <label for="client">Nom du client</label>
+      <input id="client" name="client" type="text" maxlength="80" placeholder="Ex. : Maison Dupont">
+      <label for="cle">Clé API privée Klaviyo, en lecture seule</label>
+      <input id="cle" name="cle" type="password" placeholder="pk_…" spellcheck="false">
+      <p class="aide">Dans Klaviyo : Paramètres › Clés API › Créer une clé privée › <b>Clé en lecture seule</b>.
+        L'outil ne fait que lire : il ne modifie rien dans le compte. La clé sert uniquement à cet audit :
+        elle n'est ni enregistrée, ni transmise à l'IA. La supprimer dans Klaviyo après la démo.</p>
+      <div class="boutons">
+        <button type="submit" id="lancer">Auditer ce compte</button>
+        <button type="button" id="demo" class="secondaire">Voir le compte de démo</button>
+      </div>
+    </form>
     <div class="etat" id="etat"></div>
   </header>
 
@@ -118,26 +139,34 @@
   const STATUTS = { live: 'En ligne', draft: 'Brouillon', manual: 'Manuel' };
   const pct = (v) => (v === null || v === undefined ? '—' : `${v} %`);
 
-  async function lancer() {
-    const bouton = $('lancer');
-    bouton.disabled = true;
-    $('etat').textContent = 'Lecture du compte Klaviyo et analyse en cours…';
+  async function lancer(demo) {
+    const boutons = [$('lancer'), $('demo')];
+    const cle = demo ? '' : $('cle').value.trim();
+    const client = demo ? '' : $('client').value.trim();
+    if (!demo && !cle) { $('etat').textContent = 'Coller la clé API du client, ou voir le compte de démo.'; return; }
+    boutons.forEach((b) => { b.disabled = true; });
+    $('etat').textContent = `Lecture du compte ${client || (demo ? 'de démo' : 'Klaviyo')} et analyse en cours…`;
     try {
-      const rep = await fetch(location.pathname, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+      const rep = await fetch(location.pathname, { method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ cle, client }) });
+      const donnees = await rep.json().catch(() => ({}));
+      if (donnees.erreur) throw new Error(donnees.erreur);
       if (!rep.ok) throw new Error(`HTTP ${rep.status}`);
-      afficher(await rep.json());
+      afficher(donnees);
+      $('cle').value = '';
       $('etat').textContent = '';
     } catch (err) {
-      $('etat').textContent = `L'audit n'a pas abouti (${err.message}). Réessayer dans un instant.`;
+      $('rapport').classList.add('cache');
+      $('etat').textContent = `L'audit n'a pas abouti : ${err.message}`;
     } finally {
-      bouton.disabled = false;
-      bouton.textContent = 'Relancer l\'audit';
+      boutons.forEach((b) => { b.disabled = false; });
     }
   }
 
   function afficher(a) {
     $('rapport').classList.remove('cache');
-    $('compte').textContent = [a.compte.nom, a.compte.secteur].filter(Boolean).join(' · ');
+    $('compte').textContent = [a.compte.client || a.compte.nom, a.compte.client ? a.compte.nom : a.compte.secteur]
+      .filter((v, i, t) => v && t.indexOf(v) === i).join(' · ');
     $('score').textContent = a.score;
     $('jauge').style.background = a.score >= 70 ? 'var(--vert)' : a.score >= 40 ? 'var(--bleu)' : 'var(--rouge)';
     requestAnimationFrame(() => { $('jauge').style.width = `${a.score}%`; });
@@ -171,7 +200,8 @@
     $('pied').textContent = `Audit généré en ${(a.duree_ms / 1000).toFixed(1)} s · ${source} · coût IA ${a.cout_usd.toFixed(4)} $ · ${a.statistiques_disponibles ? 'statistiques sur 90 jours' : 'pas encore de statistiques d\'envoi'}`;
   }
 
-  $('lancer').addEventListener('click', lancer);
+  $('formulaire').addEventListener('submit', (e) => { e.preventDefault(); lancer(false); });
+  $('demo').addEventListener('click', () => lancer(true));
 </script>
 </body>
 </html>

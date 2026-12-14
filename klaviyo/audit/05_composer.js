@@ -2,6 +2,7 @@
 // Si l'IA est en panne ou répond mal, les priorités viennent des règles : l'audit sort toujours.
 const { config, debut } = $('Configuration').first().json;
 const { audit } = $('Analyser le compte').first().json;
+if (audit.erreur) return { erreur: audit.erreur };
 const rep = $json || {};
 const corps = rep.body || {};
 const usage = corps.usage || {};
