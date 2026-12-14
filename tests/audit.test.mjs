@@ -124,3 +124,44 @@ test('workflow : tous les nœuds de l\'audit sont reliés', () => {
   const orphelins = wf.nodes.filter((n) => n.type !== 'n8n-nodes-base.webhook' && !cibles.has(n.name)).map((n) => n.name);
   assert.deepEqual(orphelins, []);
 });
+
+const configAvec = (body) => executer('01_configuration.js', {}, { "Lancer l'audit": { body } });
+
+test('configuration : clé client valide retenue, clé mal formée refusée, sans clé = démo', () => {
+  const bonne = configAvec({ cle: 'pk_' + 'a'.repeat(34), client: 'Maison <b>Dupont</b>' });
+  assert.equal(bonne.cleClient.length, 37);
+  assert.equal(bonne.client, 'Maison bDupont/b');
+  assert.equal(bonne.erreur, '');
+  const mauvaise = configAvec({ cle: 'UKsj8V' });
+  assert.equal(mauvaise.cleClient, '');
+  assert.match(mauvaise.erreur, /pk_/);
+  assert.equal(configAvec({}).cleClient, '');
+});
+
+test('analyse : lit le chemin « Client » quand la clé du client a été utilisée', () => {
+  const client = Object.fromEntries(Object.entries(BASE).map(([k, v]) => [k.replace('Klaviyo :', 'Client :'), v]));
+  const a = executer('03_analyser.js', {}, { ...client, Configuration: { ...conf, client: 'Maison Dupont' } }).audit;
+  assert.equal(a.compte.client, 'Maison Dupont');
+  assert.equal(a.compte.nom, 'Pacewell');
+  assert.equal(a.chiffres.flows, 2);
+});
+
+test('analyse : clé refusée par Klaviyo → message clair, pas de rapport', () => {
+  const a = analyser({ 'Klaviyo : compte': { error: { httpCode: '401', message: '401 - not authenticated' } } });
+  assert.match(a.erreur, /refusé la clé/);
+  const r = executer('05_composer.js', { statusCode: 200, body: {} }, { Configuration: conf, 'Analyser le compte': { audit: a } });
+  assert.deepEqual(Object.keys(r), ['erreur']);
+});
+
+test('workflow : chemin client sans identifiant n8n, clé jamais envoyée à Claude, exécutions non conservées', () => {
+  const wf = JSON.parse(readFileSync(new URL('../n8n/klaviyo-audit.json', import.meta.url), 'utf8'));
+  const clients = wf.nodes.filter((n) => n.name.startsWith('Client :'));
+  assert.equal(clients.length, 7);
+  assert.ok(clients.every((n) => !n.credentials && n.parameters.authentication === 'none'
+    && n.parameters.headerParameters.parameters[0].name === 'Authorization'));
+  assert.ok(clients.every((n) => n.parameters.method === 'GET' || n.parameters.url.endsWith('/flow-values-reports')));
+  const prompt = wf.nodes.find((n) => n.name === 'Préparer le prompt').parameters.jsCode;
+  assert.ok(!prompt.includes('cleClient'));
+  assert.equal(wf.settings.saveDataSuccessExecution, 'none');
+  assert.equal(wf.settings.saveDataErrorExecution, 'none');
+});
